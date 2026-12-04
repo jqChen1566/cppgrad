@@ -1,0 +1,25 @@
+{
+  "element": "Sr",
+  "core_size": 36,
+  "core_charge": 2.0,
+  "alpha": 5.51,
+  "cutoff": {
+    "form": "fuentealba_1987",
+    "n_e": 1,
+    "rho": 1.78,
+    "delta_e": 0.315614163346497,
+    "core_cutoff": false,
+    "delta_c": null,
+    "n_c": null
+  },
+  "units": {
+    "alpha": "bohr^3",
+    "rho": "bohr",
+    "delta_e": "bohr^-2"
+  },
+  "source": {
+    "doi": "10.1063/1.453653",
+    "table": "Table II",
+    "note": "Sr alpha=5.51 a.u., rho=1.78 a.u.; Eq. (5) uses n=1, F=1-exp(-r^2/rho^2); core term has no cutoff"
+  }
+}

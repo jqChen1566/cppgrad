@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cppgrad"
+version = "0.1.0"
+description = "Analytic gradients for the core-polarization potential in effective-core-potential calculations"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{name = "Jianqi Chen", email = "chen_jianqi1566@163.com"}]
+license = {text = "MIT"}
+dependencies = ["numpy", "scipy", "jax", "pyscf"]
+
+[tool.setuptools]
+packages = ["cppgrad"]
