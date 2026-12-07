@@ -45,7 +45,6 @@ CART_COMPONENTS = {
 }
 
 T_MAX = 40.0
-REG_EPS = 1.0e-8
 N_QUAD = 400
 
 _QUAD_T, _QUAD_W = np.polynomial.legendre.leggauss(N_QUAD)
@@ -198,9 +197,7 @@ def radial_j_field(p, qvec, lam, n):
     qn2 = jnp.dot(qvec, qvec) + 1.0e-24
     qn = jnp.sqrt(qn2)
     u = QUAD_T / jnp.sqrt(p)
-    u2 = u * u + jnp.where(
-        jnp.not_equal(n, jnp.round(n)), REG_EPS * REG_EPS, 0.0)
-    fcut = (1.0 - jnp.exp(-lam * u2)) ** n
+    fcut = (1.0 - jnp.exp(-lam * u * u)) ** n
     ratio = _gaussian_ratio(p, qn, qn2, u)
     return 4.0 * jnp.pi * jnp.sum(QUAD_W * fcut / (u * jnp.sqrt(p)) * ratio)
 
@@ -210,9 +207,7 @@ def radial_j_sq(p, qvec, lam, n):
     qn2 = jnp.dot(qvec, qvec) + 1.0e-24
     qn = jnp.sqrt(qn2)
     u = QUAD_T / jnp.sqrt(p)
-    u2 = u * u + jnp.where(
-        jnp.not_equal(n, jnp.round(n)), REG_EPS * REG_EPS, 0.0)
-    fcut = (1.0 - jnp.exp(-lam * u2)) ** n
+    fcut = (1.0 - jnp.exp(-lam * u * u)) ** n
     ratio = _gaussian_ratio(p, qn, qn2, u)
     return 4.0 * jnp.pi * p ** (-0.5) * jnp.sum(QUAD_W * fcut * fcut / (u * u) * ratio)
 
@@ -232,9 +227,7 @@ def _j_field_s(p, s, lam, n):
     qn2 = s + 1.0e-24
     qn = jnp.sqrt(qn2)
     u = QUAD_T / jnp.sqrt(p)
-    u2 = u * u + jnp.where(
-        jnp.not_equal(n, jnp.round(n)), REG_EPS * REG_EPS, 0.0)
-    fcut = (1.0 - jnp.exp(-lam * u2)) ** n
+    fcut = (1.0 - jnp.exp(-lam * u * u)) ** n
     ratio = _gaussian_ratio(p, qn, qn2, u)
     return 4.0 * jnp.pi * jnp.sum(QUAD_W * fcut / (u * jnp.sqrt(p)) * ratio)
 
@@ -244,9 +237,7 @@ def _j_sq_s(p, s, lam, n):
     qn2 = s + 1.0e-24
     qn = jnp.sqrt(qn2)
     u = QUAD_T / jnp.sqrt(p)
-    u2 = u * u + jnp.where(
-        jnp.not_equal(n, jnp.round(n)), REG_EPS * REG_EPS, 0.0)
-    fcut = (1.0 - jnp.exp(-lam * u2)) ** n
+    fcut = (1.0 - jnp.exp(-lam * u * u)) ** n
     ratio = _gaussian_ratio(p, qn, qn2, u)
     return 4.0 * jnp.pi * p ** (-0.5) * jnp.sum(QUAD_W * fcut * fcut / (u * u) * ratio)
 

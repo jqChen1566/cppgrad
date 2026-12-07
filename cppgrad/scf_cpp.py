@@ -350,7 +350,7 @@ def _alpha0_density(mf, mol, cpp_params, cpp_center, core_indices, charges,
 
 def run_cpp_rohf(mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
                  conv_tol=1.0e-10, max_cycle=200, dm0=None, verbose=0, cpp_data=None,
-                 atomic_reference=False, centers=None, newton_fallback=False):
+                 atomic_reference=False, centers=None, newton_fallback=True):
     mf = CPP_ROHF(mol, cpp_params, cpp_center, core_indices, charges,
                   centers=centers)
     if atomic_reference:

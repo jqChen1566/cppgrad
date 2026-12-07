@@ -1,23 +1,26 @@
 # Data and code availability
 
-Package: `cppgrad` 0.2.1.
+Package: `cppgrad` 0.2.2.
 
 ## Version and source
 
-- Release version: 0.2.1 (multi-centre API; energy-level atomic reference is an
-  optional diagnostic; the Newton fallback in `run_cpp_rohf` is opt-in and
-  disabled by default because the base ROHF orbital Hessian omits the CPP
-  density derivative).
+- Release version: 0.2.2 (multi-centre API; energy-level atomic reference;
+  the Newton fallback is enabled by default).
 - Source snapshot: 2026-12-07. This checkout has no Git metadata; the wheel and
   sdist SHA256 hashes are listed in `dist/SHA256SUMS` and identify the released
   source. If the manuscript requires a repository commit, insert the commit of
   the public repository that hosts this snapshot.
-- The 0.2.1 default (one or more centres, no atomic reference, no Newton
-  fallback) reproduces the 0.1.0 numbers for the paper tables; the additions
-  are opt-in keywords (`centers`, `atomic_reference`, `newton_fallback`).
-- Version 0.2.1 changed the default `run_cpp_rohf` convergence path: level
-  shifts plus the `alpha = 0` density seed, with Newton only when
-  `newton_fallback=True` is passed. 0.2.0 enabled Newton by default.
+- The 0.2.2 default (one or more centres, no atomic reference, Newton fallback
+  enabled) reproduces the paper tables; the additions are opt-in keywords
+  (`centers`, `atomic_reference`).
+- Version 0.2.2 restores the Newton fallback as the default convergence path
+  after the level-shift ladder and the `alpha = 0` density seed.  It is
+  required at multi-solution geometries: the CaH 6s4p2d point at 3.80 bohr
+  converges to -1.1819887166 Hartree only with the fallback, whereas a
+  level-shift-only ladder selects a collapsed branch near -179 Hartree.  The
+  regression test `tests/test_s10_3p80.py` reproduces the production value
+  (set `CPPGRAD_SLOW=1` to run it).  Version 0.2.1 had disabled the fallback
+  by default and could not reach that branch.
 
 ## Environment lock (paper production)
 
