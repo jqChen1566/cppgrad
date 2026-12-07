@@ -63,6 +63,10 @@ def test_energy_and_fock_are_center_sums(data):
     assert np.max(np.abs(f_multi - f_sum)) < 1.0e-14
 
 
+@pytest.mark.skipif(
+    not os.environ.get("CPPGRAD_SLOW"),
+    reason="slow two-centre gradient check (set CPPGRAD_SLOW=1 to run)",
+)
 def test_gradient_is_center_sum(data):
     mol, dm, basis = data
     dm_a = dm * 0.5

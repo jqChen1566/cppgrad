@@ -64,6 +64,10 @@ python -m pytest tests/test_multicenter.py tests/test_m1.py tests/test_dft.py -q
 CPPGRAD_SLOW=1 python -m pytest tests/test_s10_3p80.py -q
 ```
 
+The two-centre gradient check in `tests/test_multicenter.py` is skipped unless
+`CPPGRAD_SLOW=1`; the full gradient check takes about 8 min on 8 CPU cores.
+The S10 3.80 regression is also gated by `CPPGRAD_SLOW=1`.
+
 The DFT scans, 6s4p2d production scans, f/g scans, and the YbF fixed-density
 scan require the external ECP/basis inputs; the DLPNO comparison additionally
 requires ORCA 6.1.1. The package-side reproduction of the energy and gradient
