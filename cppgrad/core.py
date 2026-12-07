@@ -771,8 +771,9 @@ def _basis_key(basis, cpp_center):
     return (int(cpp_center), shells, norms)
 
 
-def ao_matrices(geometry, basis, cpp_center, alpha, lam, n, core_cutoff=None):
-    """Return u (3, nao, nao) and u2 (nao, nao) in the normalized AO basis.
+def ao_matrices_jit(geometry, basis, cpp_center, alpha, lam, n,
+                    core_cutoff=None):
+    """Jitted AO-matrix path (opt-in; kept for performance benchmarks).
 
     The Python loops run once at trace time.  The compiled function is
     cached by the basis structure, so repeated SCF cycles and bond-length
@@ -788,6 +789,19 @@ def ao_matrices(geometry, basis, cpp_center, alpha, lam, n, core_cutoff=None):
         item = (basis, jax.jit(run))
         _AO_JIT_CACHE[key] = item
     return item[1](geometry, alpha, lam, n)
+
+
+def ao_matrices(geometry, basis, cpp_center, alpha, lam, n, core_cutoff=None):
+    """Return u (3, nao, nao) and u2 (nao, nao) in the normalized AO basis.
+
+    The default path is eager (no XLA compilation).  It is the safe
+    reference implementation: the jitted path can select a different SCF
+    branch at multi-solution geometries such as CaH 6s4p2d at 3.80 bohr.
+    Use :func:`ao_matrices_jit` only for performance work, and validate the
+    target geometry against this eager path first.
+    """
+    with jax.disable_jit():
+        return _ao_matrices_impl(geometry, basis, cpp_center, alpha, lam, n)
 
 
 def core_field(geometry, cpp_center, core_indices, charges, delta_c=None, n_c=None):

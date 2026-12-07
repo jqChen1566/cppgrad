@@ -6,10 +6,10 @@ stuttgart_dz ECP, alpha = 3.06, rho = 1.53 bohr) converged to
 point: a level-shift-only SCF ladder can fall into a collapsed branch near
 -179 Hartree, and the Newton fallback is required to reach the physical
 branch.  A change to the moment/AO-matrix implementation in December 2026
-made the default integral path select the collapsed branch unless the Newton
-fallback is enabled; the production data were generated with the earlier
-implementation and are reproduced by the current default once the fallback is
-enabled (0.2.2).
+made the jitted integral path select the collapsed branch; the production
+data were generated with the pre-jet implementation.  Version 0.2.2 makes the
+eager AO-matrix path the default and enables the Newton fallback by default,
+which reproduces the S10 value.  The test exercises those defaults.
 
 The test is slow (a few minutes) and is skipped unless CPPGRAD_SLOW is set.
 """
@@ -39,9 +39,6 @@ def test_cah_6s4p2d_3p80():
         0,
         [0, 1],
         [params["core_charge"], 1.0],
-        conv_tol=1.0e-9,
-        max_cycle=300,
-        newton_fallback=True,
     )
     assert mf.converged
     assert abs(mf.e_tot - (-1.1819887166)) < 1.0e-8
