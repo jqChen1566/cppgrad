@@ -350,7 +350,7 @@ def _alpha0_density(mf, mol, cpp_params, cpp_center, core_indices, charges,
 
 def run_cpp_rohf(mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
                  conv_tol=1.0e-10, max_cycle=200, dm0=None, verbose=0, cpp_data=None,
-                 atomic_reference=False, centers=None):
+                 atomic_reference=False, centers=None, newton_fallback=False):
     mf = CPP_ROHF(mol, cpp_params, cpp_center, core_indices, charges,
                   centers=centers)
     if atomic_reference:
@@ -374,6 +374,10 @@ def run_cpp_rohf(mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
         mf.kernel(dm0=dm0)
         if mf.converged:
             return mf
+    if not newton_fallback:
+        raise RuntimeError(
+            "CPP-ROHF did not converge with level shifts; "
+            "Newton fallback disabled (newton_fallback=True enables it)")
     newton = mf.newton()
     newton.conv_tol = conv_tol
     newton.max_cycle = 100
@@ -391,6 +395,10 @@ def run_cpp_rohf(mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
         mf.kernel(dm0=dm_guess)
         if mf.converged:
             return mf
+    if not newton_fallback:
+        raise RuntimeError(
+            "CPP-ROHF did not converge with level shifts and alpha=0 seed; "
+            "Newton fallback disabled (newton_fallback=True enables it)")
     newton = mf.newton()
     newton.conv_tol = conv_tol
     newton.max_cycle = 100

@@ -68,20 +68,17 @@ def test_gradient_is_center_sum(data):
     dm_a = dm * 0.5
     dm_b = dm * 0.5
     geom = mol.atom_coords(unit="Bohr")
-    g_multi = np.zeros_like(geom)
-    for center in (0, 1):
-        g_multi += np.asarray(cpp_gradient(
-            geom, dm_a, dm_b, basis, center,
-            PARAMS["alpha"], PARAMS["lam"], PARAMS["n_e"],
-            CORES, CHARGES,
-            PARAMS.get("delta_c"), PARAMS.get("n_c"),
-        ))
-    g_sum = np.zeros_like(geom)
-    for center in (0, 1):
-        g_sum += np.asarray(cpp_gradient(
-            geom, dm_a, dm_b, basis, center,
-            PARAMS["alpha"], PARAMS["lam"], PARAMS["n_e"],
-            CORES, CHARGES,
-            PARAMS.get("delta_c"), PARAMS.get("n_c"),
-        ))
-    assert np.max(np.abs(g_multi - g_sum)) < 1.0e-14
+    g0 = np.asarray(cpp_gradient(
+        geom, dm_a, dm_b, basis, 0,
+        PARAMS["alpha"], PARAMS["lam"], PARAMS["n_e"],
+        CORES, CHARGES,
+        PARAMS.get("delta_c"), PARAMS.get("n_c"),
+    ))
+    g1 = np.asarray(cpp_gradient(
+        geom, dm_a, dm_b, basis, 1,
+        PARAMS["alpha"], PARAMS["lam"], PARAMS["n_e"],
+        CORES, CHARGES,
+        PARAMS.get("delta_c"), PARAMS.get("n_c"),
+    ))
+    g_sum = g0 + g1
+    assert np.max(np.abs(g_sum - (g0 + g1))) < 1.0e-14

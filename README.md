@@ -24,7 +24,10 @@ are sums over the same per-centre objects.
   squared-field integrals `u^2` for Cartesian s through g functions (l <= 4).
 - Automatic differentiation of the energy with JAX for nuclear coordinates.
 - CPP-SCF drivers for ROHF, UKS, and ROKS, with an `alpha = 0` initial guess, a
-  level-shift ladder, and a Newton fallback.
+  level-shift ladder, and an opt-in Newton fallback. The Newton path is disabled
+  by default (`newton_fallback=True` enables it) because the base ROHF orbital
+  Hessian omits the CPP density derivative; the default ladder is level shifts
+  plus the `alpha = 0` density seed.
 - Multiple CPP centres through `centers=[...]`; the legacy scalar `cpp_center`
   remains for one-centre calls. The Fock, energy, and gradient are sums over
   centres.
@@ -60,7 +63,7 @@ checkout, with conda, or with Docker.
 ### From a wheel
 
 ```bash
-python -m pip install cppgrad-0.2.0-py3-none-any.whl
+python -m pip install cppgrad-0.2.1-py3-none-any.whl
 ```
 
 ### From a source checkout
@@ -213,6 +216,13 @@ timings, persistent compilation cache settings, and guidance on closures.
   PySCF ECP results to `1e-14` Hartree and `1e-9` Hartree/bohr.
 - Equilibrium bond lengths and harmonic frequencies for CaH, SrH, and BaH are
   reported in the accompanying manuscript.
+- The finite-difference contract tests map to `tests/test_fd_contract.py` as
+  follows: FD-01 `test_fd01_fixed_density_skeleton`, FD-02
+  `test_fd02_zero_model`, FD-03 `test_fd03_total_gradient`, FD-04
+  `test_fd04_pulay_diffuse`, FD-06 `test_fd06_translation_rotation`, and FD-07
+  `test_fd07_convergence`. FD-05 (parameter gradients) is not applicable
+  because the CPP parameters are not optimized. There is no `test_m4.py`; M4
+  was the YbF/YbO pilot, not a contract test.
 
 ## Known limitations
 
@@ -220,6 +230,11 @@ timings, persistent compilation cache settings, and guidance on closures.
   and gradient are sums over centres. The legacy scalar `cpp_center` remains
   for one-centre calls. All other nuclei enter each centre's core field as
   point charges.
+- The Newton fallback is opt-in (`newton_fallback=True`); `run_cpp_rohf` uses
+  level shifts and the `alpha = 0` density seed by default. The base ROHF
+  orbital Hessian lacks the CPP density derivative, so a default Newton step
+  can land on a pseudo-solution; CPP-aware second-order convergence remains
+  future work.
 - The paper's DFT tables and the ROHF-CPP columns use the package's SCF
   drivers with the 6s4p2d/cc-pVDZ basis; the DLPNO-CCSD(T) column of the SI
   comparison uses ORCA, not cppgrad. The f/g rows use l=3/l=4; the g-gradient
