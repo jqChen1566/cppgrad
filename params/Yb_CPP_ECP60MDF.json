@@ -1,0 +1,25 @@
+{
+  "element": "Yb",
+  "core_size": 60,
+  "core_charge": 10.0,
+  "alpha": 4.2745,
+  "status": "koln_ecp60mdf",
+  "cutoff": {
+    "form": "fuentealba_1987",
+    "n_e": 1,
+    "rho": 1.4761856225269077,
+    "delta_e": 0.4589,
+    "core_cutoff": false,
+    "delta_c": null,
+    "n_c": null
+  },
+  "units": {
+    "alpha": "bohr^3",
+    "rho": "bohr",
+    "delta_e": "bohr^-2"
+  },
+  "source": {
+    "doi": "10.1007/s002140050373",
+    "note": "Köln ECP60MDF CPP alpha=4.2745, delta=0.4589, ncut=1; Yb core [Kr]4d10 4f14, Q=10"
+  }
+}

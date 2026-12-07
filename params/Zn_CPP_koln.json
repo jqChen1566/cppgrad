@@ -1,0 +1,27 @@
+{
+  "element": "Zn",
+  "core_size": 28,
+  "core_charge": 2.0,
+  "alpha": 2.296,
+  "status": "koln_library_paired",
+  "cutoff": {
+    "form": "fuentealba_1987",
+    "n_e": 1,
+    "rho": 1.603,
+    "delta_e": 0.3893,
+    "delta_e_note": "documentation only; the loader uses lam = 1/rho^2",
+    "core_cutoff": false,
+    "delta_c": null,
+    "n_c": null
+  },
+  "units": {
+    "alpha": "bohr^3",
+    "rho": "bohr",
+    "delta_e": "bohr^-2"
+  },
+  "source": {
+    "alpha": "Köln PP library header, ECP28MWB, alpha=2.296; Schautz, Flad, Dolg, Theor. Chem. Acc. 1998, 99, 231-240 (DOI 10.1007/s002140050331)",
+    "rho": "Köln PP library header, ECP28MWB, delta=0.3893 -> rho=delta^-1/2=1.603 bohr; same DOI",
+    "note": "Paired ECP28MWB/CPP value for the 28-core 2-valence Zn pseudopotential; replaces the provisional Bromley-Mitroy rho=1.80."
+  }
+}

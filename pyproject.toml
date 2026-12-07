@@ -1,16 +1,58 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "cppgrad"
-version = "0.1.0"
+version = "0.2.0"
 description = "Analytic gradients for the core-polarization potential in effective-core-potential calculations"
 readme = "README.md"
-requires-python = ">=3.10"
-authors = [{name = "Jianqi Chen", email = "chen_jianqi1566@163.com"}]
-license = {text = "MIT"}
-dependencies = ["numpy", "scipy", "jax", "pyscf"]
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Jianqi Chen", email = "chen_jianqi1566@163.com" },
+]
+keywords = [
+    "quantum chemistry",
+    "effective core potential",
+    "core-polarization potential",
+    "analytic gradient",
+    "automatic differentiation",
+    "pyscf",
+    "jax",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "numpy>=1.23",
+    "scipy>=1.9",
+    "jax>=0.4.20",
+    "pyscf>=2.4",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+plot = ["matplotlib>=3.6"]
 
 [tool.setuptools]
 packages = ["cppgrad"]
+
+[tool.setuptools.data-files]
+"share/cppgrad/params" = ["params/*.json"]
+"share/cppgrad/docs" = ["docs/INSTALL_AND_PERFORMANCE.md", "DATA_AVAILABILITY.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

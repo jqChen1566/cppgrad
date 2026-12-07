@@ -1,0 +1,27 @@
+{
+  "element": "Cd",
+  "core_size": 46,
+  "core_charge": 2.0,
+  "alpha": 4.971,
+  "status": "initial_needs_calibration",
+  "cutoff": {
+    "form": "fuentealba_1987",
+    "n_e": 1,
+    "rho": 1.97,
+    "delta_e": 0.257672,
+    "delta_e_note": "documentation only; the loader uses lam = 1/rho^2",
+    "core_cutoff": false,
+    "delta_c": null,
+    "n_c": null
+  },
+  "units": {
+    "alpha": "bohr^3",
+    "rho": "bohr",
+    "delta_e": "bohr^-2"
+  },
+  "source": {
+    "alpha": "Bromley-Mitroy 2002 Table I (alpha_d)",
+    "rho": "Bromley-Mitroy 2002 Table I (rho1, dipolar channel)",
+    "note": "Requires the 46-core ECP (ECP46MWB/ECP46SDF, 2 valence electrons), not the 28-core stuttgart_rsc set. The source is a Mitroy-type partial-wave cutoff; rho1 is used only as an effective single-rho initial value and must be calibrated."
+  }
+}

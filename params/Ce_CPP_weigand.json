@@ -1,0 +1,25 @@
+{
+  "element": "Ce",
+  "core_size": 47,
+  "core_charge": 11.0,
+  "alpha": 0.5851,
+  "status": "literature_weigand2010_si",
+  "cutoff": {
+    "form": "fuentealba_1987",
+    "n_e": 0.5,
+    "rho": 1.3373,
+    "delta_e": 0.5592,
+    "core_cutoff": false,
+    "delta_c": null,
+    "n_c": null
+  },
+  "units": {
+    "alpha": "bohr^3",
+    "rho": "bohr",
+    "delta_e": "bohr^-2"
+  },
+  "source": {
+    "doi": "10.1007/s00214-009-0584-2",
+    "note": "Weigand 2010 SI: alpha=0.5851, delta=0.5592, ntype=1, cutoff exponent 0.5; Ce ECP47MWB core [Kr]4d10 4f1, Q=11"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "element": "Cd",
+  "core_size": 46,
+  "core_charge": 2.0,
+  "alpha": 4.971,
+  "status": "koln_library_paired_ecp_external",
+  "cutoff": {
+    "form": "fuentealba_1987",
+    "n_e": 1,
+    "rho": 1.816,
+    "delta_e": 0.3032,
+    "delta_e_note": "documentation only; the loader uses lam = 1/rho^2",
+    "core_cutoff": false,
+    "delta_c": null,
+    "n_c": null
+  },
+  "units": {
+    "alpha": "bohr^3",
+    "rho": "bohr",
+    "delta_e": "bohr^-2"
+  },
+  "source": {
+    "alpha": "Köln PP library header, ECP46MWB, alpha=4.971; Schautz, Flad, Dolg, Theor. Chem. Acc. 1998, 99, 231-240 (DOI 10.1007/s002140050331)",
+    "rho": "Köln PP library header, ECP46MWB, delta=0.3032 -> rho=delta^-1/2=1.816 bohr; same DOI",
+    "note": "Paired ECP46MWB/CPP value for the 46-core 2-valence Cd pseudopotential. The ECP itself is not in the PySCF built-in library; this file records the parameter only."
+  }
+}

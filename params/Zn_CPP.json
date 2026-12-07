@@ -1,0 +1,27 @@
+{
+  "element": "Zn",
+  "core_size": 28,
+  "core_charge": 2.0,
+  "alpha": 2.294,
+  "status": "initial_needs_calibration",
+  "cutoff": {
+    "form": "fuentealba_1987",
+    "n_e": 1,
+    "rho": 1.8,
+    "delta_e": 0.308642,
+    "delta_e_note": "documentation only; the loader uses lam = 1/rho^2",
+    "core_cutoff": false,
+    "delta_c": null,
+    "n_c": null
+  },
+  "units": {
+    "alpha": "bohr^3",
+    "rho": "bohr",
+    "delta_e": "bohr^-2"
+  },
+  "source": {
+    "alpha": "Bromley-Mitroy 2002 Table I (alpha_d)",
+    "rho": "Bromley-Mitroy 2002 Table I (rho1, dipolar channel)",
+    "note": "The source is a Mitroy-type partial-wave cutoff (rho0/rho1/rho2/rho3/rho>3 = 1.63/1.80/2.30/1.60/1.83), not the Fuentealba single-rho form. Only rho1 is used here as an effective single-rho initial value; it must be calibrated per element against the ECP-only/CPP bond lengths and is not a directly transferable parameter."
+  }
+}

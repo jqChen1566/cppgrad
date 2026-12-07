@@ -56,13 +56,14 @@ def _brute_j(p, qn, lam, n, kind):
     return quad(integrand, 0.0, 60.0, limit=1000)[0]
 
 
+@pytest.mark.parametrize("n", [0.5, 1.0])
 @pytest.mark.parametrize("kind", ["field", "sq"])
 @pytest.mark.parametrize("p", [0.05, 0.5, 5.0])
 @pytest.mark.parametrize("qn", [0.0, 0.5, 4.0])
-def test_radial_j_against_brute_force(p, qn, kind):
+def test_radial_j_against_brute_force(p, qn, n, kind):
     func = radial_j_field if kind == "field" else radial_j_sq
-    value = float(func(p, jnp.array([0.0, 0.0, qn]), LAM, 1))
-    reference = _brute_j(p, qn, LAM, 1, kind)
+    value = float(func(p, jnp.array([0.0, 0.0, qn]), LAM, n))
+    reference = _brute_j(p, qn, LAM, n, kind)
     assert abs(value - reference) < 1.0e-9 * max(1.0, abs(reference))
 
 
@@ -76,7 +77,18 @@ def test_alpha_zero(data):
     assert abs(float(mf.e_tot) - SCF_REFERENCE) < 1.0e-10
 
 
-@pytest.mark.parametrize("n_e", [1, 2])
+@pytest.mark.parametrize("n_e", [
+    pytest.param(1, id="n1"),
+    pytest.param(2, id="n2"),
+    pytest.param(
+        0.5, id="n0.5",
+        marks=pytest.mark.xfail(
+            run=False,
+            reason="n_e=0.5 AD gradient is not validated: **0.5 at u=0, "
+                   "10 AO fixed-density gradient exceeded 12 min",
+        ),
+    ),
+])
 def test_fixed_density_gradient(data, n_e):
     _, _, dm_alpha, dm_beta, basis = data
     dm_a = jnp.asarray(dm_alpha)

@@ -1,0 +1,12 @@
+include LICENSE
+include README.md
+include pyproject.toml
+recursive-include cppgrad *.py
+recursive-include params *.json
+recursive-include tests *.py
+include scripts/run_m2.py
+include docs/INSTALL_AND_PERFORMANCE.md
+include bench/jax_compile_timing.py
+exclude core_server_backup.py
+exclude cppgrad/core_prejet_backup.py
+prune _local_backup

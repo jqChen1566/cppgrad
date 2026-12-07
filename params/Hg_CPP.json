@@ -1,0 +1,27 @@
+{
+  "element": "Hg",
+  "core_size": 78,
+  "core_charge": 2.0,
+  "alpha": 8.1,
+  "status": "alpha_to_be_verified_needs_calibration",
+  "cutoff": {
+    "form": "fuentealba_1987",
+    "n_e": 1,
+    "rho": 2.05,
+    "delta_e": 0.237954,
+    "delta_e_note": "documentation only; the loader uses lam = 1/rho^2",
+    "core_cutoff": false,
+    "delta_c": null,
+    "n_c": null
+  },
+  "units": {
+    "alpha": "bohr^3",
+    "rho": "bohr",
+    "delta_e": "bohr^-2"
+  },
+  "source": {
+    "alpha": "Fraga 1976 Hg III (Hg2+ 5d10) alpha_d = 8.1 a.u., cited via de Andres-Garcia & Colon, MNRAS 2020, 493, 288 (DOI 10.1093/mnras/staa239); original manual not obtained, marked to be verified; the 3.5 a.u. value in the same work is a line-fit parameter and is not used",
+    "rho": "No Fuentealba-type single-rho precedent for Hg; group-trend initial from Zn rho1 1.80 and Cd rho1 1.97 (about 2.0-2.1); NOT a literature value",
+    "note": "No paired Fuentealba CPP (alpha, rho) was found for the Hg(2+) (78-electron) core. The alpha 8.1 is a handbook value (Hg III = Hg2+ 5d10) pending verification; the rho is a group-trend initial. Both must be calibrated with HgH before production use."
+  }
+}

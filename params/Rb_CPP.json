@@ -1,0 +1,27 @@
+{
+  "element": "Rb",
+  "core_size": 36,
+  "core_charge": 1.0,
+  "alpha": 8.67,
+  "status": "literature_paired",
+  "cutoff": {
+    "form": "fuentealba_1987",
+    "n_e": 1,
+    "rho": 2.09,
+    "delta_e": 0.228932,
+    "delta_e_note": "documentation only; the loader uses lam = 1/rho^2",
+    "core_cutoff": false,
+    "delta_c": null,
+    "n_c": null
+  },
+  "units": {
+    "alpha": "bohr^3",
+    "rho": "bohr",
+    "delta_e": "bohr^-2"
+  },
+  "source": {
+    "alpha": "Fuentealba 1987 Table I",
+    "rho": "Fuentealba 1987 Table I",
+    "note": ""
+  }
+}

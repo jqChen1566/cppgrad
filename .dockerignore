@@ -1,0 +1,11 @@
+.git
+.venv
+__pycache__
+*.pyc
+*.egg-info
+build
+dist
+docs/*
+!docs/INSTALL_AND_PERFORMANCE.md
+bench
+tests/__pycache__

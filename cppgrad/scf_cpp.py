@@ -1,5 +1,10 @@
+import inspect
+
 import numpy as np
-from pyscf import gto
+import pyscf
+from pyscf import dft, gto, lib
+from pyscf.dft import roks as roks_mod
+from pyscf.dft import uks as uks_mod
 from pyscf.scf import rohf as rohf_mod
 
 from cppgrad.core import ao_matrices, core_field, extract_basis
@@ -57,18 +62,187 @@ def build_diatomic(symbol, bond, basis_metal="stuttgart_dz", basis_h="sto-3g"):
     return mol
 
 
-class CPP_ROHF(rohf_mod.ROHF):
-    def __init__(self, mol, cpp_params, cpp_center=0, core_indices=None, charges=None):
-        super().__init__(mol)
+def _base_last_default(cls):
+    """Value the base get_veff uses for 'no previous density'.
+
+    PySCF <=2.13 used 0; PySCF >=2.14 uses None.  The installed library is
+    inspected instead of hard-coding a version number so the sentinel always
+    matches the implementation that super().get_veff resolves to.
+    """
+    try:
+        default = inspect.signature(cls.get_veff).parameters["dm_last"].default
+        return 0 if default == 0 else None
+    except (TypeError, KeyError, ValueError):
+        pass
+    # Fallback for environments where the method cannot be introspected.
+    try:
+        major, minor = (int(part) for part in
+                        pyscf.__version__.split(".")[:2])
+    except (AttributeError, TypeError, ValueError):
+        return None
+    return 0 if (major, minor) < (2, 14) else None
+
+
+_ROHF_LAST_DEFAULT = _base_last_default(rohf_mod.ROHF)
+_KS_LAST_DEFAULT = _base_last_default(uks_mod.UKS)
+
+
+def _normalize_last(value, default):
+    """Translate the dm_last/vhf_last sentinel to the installed PySCF convention.
+
+    The old 0 sentinel must become None for PySCF >=2.14 (ROHF.get_veff calls
+    dm_last.ndim), and None must become 0 for PySCF <=2.13 (ROHF.get_veff feeds
+    it through numpy.asarray without a None check).  Real density arrays pass
+    through unchanged.
+    """
+    if default == 0:
+        return 0 if value is None else value
+    if value is None:
+        return None
+    if isinstance(value, (int, float)) and value == 0:
+        return None
+    return value
+
+
+def _tagged_add(vhf, extra):
+    """Add a matrix to an effective potential while preserving PySCF tags.
+
+    DFT energy_elec() reads ecoul/exc from the tagged array instead of
+    contracting the Fock matrix, so the tags of the base effective potential
+    must survive the CPP addition.
+    """
+    out = np.asarray(vhf) + extra
+    tags = {}
+    for name in ("ecoul", "exc", "vj", "vk"):
+        if hasattr(vhf, name):
+            tags[name] = getattr(vhf, name)
+    if tags:
+        return lib.tag_array(out, **tags)
+    return out
+
+
+class _CPPMixin:
+    """CPP Fock and energy contribution shared by the SCF variants.
+
+    The CPP energy is a functional of the two spin density matrices only, so
+    the same contribution is added to every SCF variant.  Subclasses decide
+    how the base effective potential and the base energy are evaluated.
+    """
+
+    def _init_cpp(self, mol, cpp_params, cpp_center, core_indices, charges,
+                  centers=None):
         self.cpp_params = dict(cpp_params)
-        self.cpp_center = cpp_center
+        if centers is None:
+            self.centers = [int(cpp_center)]
+        else:
+            self.centers = [int(c) for c in centers]
+        if not self.centers:
+            raise ValueError("at least one CPP centre is required")
+        self.cpp_center = self.centers[0]
         self.core_indices = list(core_indices) if core_indices is not None else [0]
         self.charges = list(charges) if charges is not None else [float(cpp_params["core_charge"])]
         self.basis = extract_basis(mol)
+        self.atomic_ref_energy = 0.0
+        self.atomic_ref_parts = []
         self._cache_key = None
+        self._data = None
         self._u = None
         self._u2 = None
         self._fcore = None
+
+    def _set_cpp_data(self, u, u2=None, fcore=None, key=None):
+        """Attach precomputed CPP integrals for the current geometry.
+
+        A single ``(u, u2, fcore)`` triple is the backward-compatible form;
+        a sequence of triples supplies one entry per CPP centre.
+        """
+        if u2 is None and fcore is None:
+            data = [tuple(np.asarray(x) for x in item) for item in u]
+        else:
+            data = [(np.asarray(u), np.asarray(u2), np.asarray(fcore))]
+        self._data = data
+        self._u, self._u2, self._fcore = data[0]
+        if key is None:
+            geom = self.mol.atom_coords(unit="Bohr")
+            key = np.asarray(geom, dtype=np.float64).tobytes()
+        self._cache_key = key
+
+    def _cpp_data(self):
+        geom = self.mol.atom_coords(unit="Bohr")
+        key = np.asarray(geom, dtype=np.float64).tobytes()
+        if self._cache_key != key:
+            data = []
+            for center in self.centers:
+                u, u2 = ao_matrices(
+                    geom, self.basis, center,
+                    self.cpp_params["alpha"], self.cpp_params["lam"],
+                    self.cpp_params["n_e"],
+                )
+                fcore = core_field(
+                    geom, center, self.core_indices, self.charges,
+                    self.cpp_params.get("delta_c"), self.cpp_params.get("n_c"),
+                )
+                data.append((np.asarray(u), np.asarray(u2), np.asarray(fcore)))
+            self._data = data
+            self._u, self._u2, self._fcore = data[0]
+            self._cache_key = key
+        if self._data is None:
+            raise RuntimeError("CPP data not initialised")
+        return self._data
+
+    def _as_spin_dm(self, dm):
+        arr = np.asarray(dm)
+        if arr.ndim == 2:
+            arr = np.array([arr * 0.5, arr * 0.5])
+        return arr
+
+    def _cpp_fock(self, dm):
+        dm = self._as_spin_dm(dm)
+        ptot = dm[0] + dm[1]
+        alpha = self.cpp_params["alpha"]
+        out = np.zeros_like(dm)
+        for u, u2, fcore in self._cpp_data():
+            tr_u = np.einsum("mn,xnm->x", ptot, u)
+            field = fcore - tr_u
+            for s in range(2):
+                mat = np.einsum("x,xmn->mn", field, u) - 0.5 * u2
+                for x in range(3):
+                    mat = mat + u[x] @ dm[s] @ u[x]
+                out[s] += alpha * mat
+        return out
+
+    def _cpp_energy(self, dm):
+        dm = self._as_spin_dm(dm)
+        ptot = dm[0] + dm[1]
+        alpha = self.cpp_params["alpha"]
+        energy = 0.0
+        for u, u2, fcore in self._cpp_data():
+            tr_u = np.einsum("mn,xnm->x", ptot, u)
+            field = fcore - tr_u
+            tr_u2 = np.einsum("mn,nm->", ptot, u2)
+            ex = 0.0
+            for s in range(2):
+                for x in range(3):
+                    ex += np.trace(dm[s] @ u[x] @ dm[s] @ u[x])
+            energy += -0.5 * alpha * (
+                np.dot(field, field) + tr_u2 - ex)
+        return energy
+
+    def cpp_energy(self, dm):
+        """CPP energy for a fixed density (no self-consistency)."""
+        return self._cpp_energy(dm)
+
+    def cpp_fock(self, dm):
+        """CPP Fock contribution for a fixed density (no self-consistency)."""
+        return self._cpp_fock(dm)
+
+
+class CPP_ROHF(_CPPMixin, rohf_mod.ROHF):
+    def __init__(self, mol, cpp_params, cpp_center=0, core_indices=None,
+                 charges=None, centers=None):
+        super().__init__(mol)
+        self._init_cpp(mol, cpp_params, cpp_center, core_indices, charges,
+                       centers=centers)
 
     def get_fock(self, h1e=None, s1e=None, vhf=None, dm=None, cycle=-1, diis=None,
                  diis_start_cycle=None, level_shift_factor=None, damp_factor=None,
@@ -83,59 +257,12 @@ class CPP_ROHF(rohf_mod.ROHF):
             f = f - (f - fock_last) * factor
         return f
 
-    def _cpp_data(self):
-        geom = self.mol.atom_coords(unit="Bohr")
-        key = np.asarray(geom, dtype=np.float64).tobytes()
-        if self._cache_key != key:
-            u, u2 = ao_matrices(
-                geom, self.basis, self.cpp_center,
-                self.cpp_params["alpha"], self.cpp_params["lam"], self.cpp_params["n_e"],
-            )
-            fcore = core_field(
-                geom, self.cpp_center, self.core_indices, self.charges,
-                self.cpp_params.get("delta_c"), self.cpp_params.get("n_c"),
-            )
-            self._u = np.asarray(u)
-            self._u2 = np.asarray(u2)
-            self._fcore = np.asarray(fcore)
-            self._cache_key = key
-        return self._u, self._u2, self._fcore
-
-    def _as_spin_dm(self, dm):
-        arr = np.asarray(dm)
-        if arr.ndim == 2:
-            arr = np.array([arr * 0.5, arr * 0.5])
-        return arr
-
-    def _cpp_fock(self, dm):
-        u, u2, fcore = self._cpp_data()
-        dm = self._as_spin_dm(dm)
-        ptot = dm[0] + dm[1]
-        tr_u = np.einsum("mn,xnm->x", ptot, u)
-        field = fcore - tr_u
-        alpha = self.cpp_params["alpha"]
-        out = np.zeros_like(dm)
-        for s in range(2):
-            mat = np.einsum("x,xmn->mn", field, u) - 0.5 * u2
-            for x in range(3):
-                mat = mat + u[x] @ dm[s] @ u[x]
-            out[s] = alpha * mat
-        return out
-
-    def _cpp_energy(self, dm):
-        u, u2, fcore = self._cpp_data()
-        dm = self._as_spin_dm(dm)
-        ptot = dm[0] + dm[1]
-        tr_u = np.einsum("mn,xnm->x", ptot, u)
-        field = fcore - tr_u
-        tr_u2 = np.einsum("mn,nm->", ptot, u2)
-        ex = 0.0
-        for s in range(2):
-            for x in range(3):
-                ex += np.trace(dm[s] @ u[x] @ dm[s] @ u[x])
-        return -0.5 * self.cpp_params["alpha"] * (np.dot(field, field) + tr_u2 - ex)
-
-    def get_veff(self, mol=None, dm=None, dm_last=0, vhf_last=0, hermi=1):
+    def get_veff(self, mol=None, dm=None, dm_last=None, vhf_last=None, hermi=1):
+        # PySCF <=2.13 used 0 as the "no previous density" sentinel; >=2.14
+        # uses None and calls dm_last.ndim.  Normalize to the installed
+        # convention before delegating.
+        dm_last = _normalize_last(dm_last, _ROHF_LAST_DEFAULT)
+        vhf_last = _normalize_last(vhf_last, _ROHF_LAST_DEFAULT)
         vhf = super().get_veff(mol, dm, dm_last, vhf_last, hermi)
         if dm is None:
             dm = self.make_rdm1()
@@ -151,18 +278,68 @@ class CPP_ROHF(rohf_mod.ROHF):
         fcpp = self._cpp_fock(dm_arr)
         e_spur = 0.5 * sum(np.einsum("ij,ji->", dm_arr[s], fcpp[s]) for s in range(2))
         e_cpp = self._cpp_energy(dm_arr)
+        e_cpp = e_cpp - self.atomic_ref_energy
+        self.scf_summary["cpp"] = e_cpp
         return e_hf - e_spur + e_cpp, None
 
 
+class _CPPKS(_CPPMixin):
+    """Common DFT glue for U/RO Kohn-Sham.
+
+    PySCF's DFT energy_elec() uses the tagged ecoul/exc values, not the Fock
+    matrix, so no spurious 1/2 Tr[P F_cpp] term appears.  The CPP energy is
+    added to the base electronic energy directly.
+    """
+
+    def get_veff(self, mol=None, dm=None, dm_last=None, vhf_last=None, hermi=1):
+        # See CPP_ROHF.get_veff: normalize the PySCF <=2.13 (0) and >=2.14
+        # (None) sentinels before handing the arrays to the base class.
+        dm_last = _normalize_last(dm_last, _KS_LAST_DEFAULT)
+        vhf_last = _normalize_last(vhf_last, _KS_LAST_DEFAULT)
+        vhf = super().get_veff(mol, dm, dm_last, vhf_last, hermi)
+        if dm is None:
+            dm = self.make_rdm1()
+        return _tagged_add(vhf, self._cpp_fock(dm))
+
+    def energy_elec(self, dm=None, h1e=None, vhf=None):
+        if dm is None:
+            dm = self.make_rdm1()
+        dm_arr = self._as_spin_dm(dm)
+        e_base, e2 = super().energy_elec(dm, h1e, vhf)
+        e_cpp = self._cpp_energy(dm_arr) - self.atomic_ref_energy
+        self.scf_summary["cpp"] = e_cpp
+        return e_base + e_cpp, e2
+
+
+class CPP_UKS(_CPPKS, uks_mod.UKS):
+    """Unrestricted Kohn-Sham with an additional CPP Fock contribution."""
+
+    def __init__(self, mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
+                 xc="PBE", centers=None):
+        uks_mod.UKS.__init__(self, mol, xc=xc)
+        self._init_cpp(mol, cpp_params, cpp_center, core_indices, charges,
+                       centers=centers)
+
+
+class CPP_ROKS(_CPPKS, roks_mod.ROKS):
+    """Restricted open-shell Kohn-Sham with a CPP Fock contribution."""
+
+    def __init__(self, mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
+                 xc="PBE", centers=None):
+        roks_mod.ROKS.__init__(self, mol, xc=xc)
+        self._init_cpp(mol, cpp_params, cpp_center, core_indices, charges,
+                       centers=centers)
+
+
 def _alpha0_density(mf, mol, cpp_params, cpp_center, core_indices, charges,
-                    conv_tol, max_cycle, verbose):
+                    conv_tol, max_cycle, verbose, centers=None):
     mf._cpp_data()
     guess_params = dict(cpp_params)
     guess_params["alpha"] = 0.0
-    guess = CPP_ROHF(mol, guess_params, cpp_center, core_indices, charges)
-    guess._u = mf._u
-    guess._u2 = mf._u2
-    guess._fcore = mf._fcore
+    guess = CPP_ROHF(mol, guess_params, cpp_center, core_indices, charges,
+                    centers=centers)
+    guess._data = mf._data
+    guess._u, guess._u2, guess._fcore = mf._data[0]
     guess._cache_key = mf._cache_key
     guess.conv_tol = conv_tol
     guess.max_cycle = max_cycle
@@ -172,12 +349,21 @@ def _alpha0_density(mf, mol, cpp_params, cpp_center, core_indices, charges,
 
 
 def run_cpp_rohf(mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
-                 conv_tol=1.0e-10, max_cycle=200, dm0=None, verbose=0):
-    mf = CPP_ROHF(mol, cpp_params, cpp_center, core_indices, charges)
+                 conv_tol=1.0e-10, max_cycle=200, dm0=None, verbose=0, cpp_data=None,
+                 atomic_reference=False, centers=None):
+    mf = CPP_ROHF(mol, cpp_params, cpp_center, core_indices, charges,
+                  centers=centers)
+    if atomic_reference:
+        from cppgrad.atomic_ref import atomic_reference_energy
+        e_ref, parts = atomic_reference_energy(mol, cpp_params, [cpp_center])
+        mf.atomic_ref_energy = e_ref
+        mf.atomic_ref_parts = parts
+    if cpp_data is not None:
+        mf._set_cpp_data(*cpp_data)
     if dm0 is None:
         dm0 = _alpha0_density(
             mf, mol, cpp_params, cpp_center, core_indices, charges,
-            conv_tol, max_cycle, verbose,
+            conv_tol, max_cycle, verbose, centers=centers,
         )
     mf.conv_tol = conv_tol
     mf.max_cycle = max_cycle
@@ -197,7 +383,7 @@ def run_cpp_rohf(mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
         return newton
     dm_guess = _alpha0_density(
         mf, mol, cpp_params, cpp_center, core_indices, charges,
-        conv_tol, max_cycle, verbose,
+        conv_tol, max_cycle, verbose, centers=centers,
     )
     for shift in [0.2, 0.5, 1.0]:
         mf.diis = False
@@ -213,3 +399,111 @@ def run_cpp_rohf(mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
     if not newton.converged:
         raise RuntimeError("CPP-ROHF did not converge")
     return newton
+
+
+def _plain_dft_density(mol, xc, restricted, conv_tol, max_cycle, verbose, dm0=None):
+    """Converge the CPP-free functional to seed the CPP SCF.
+
+    ROKS with a nonlocal-correlation functional can fail from the default
+    guess on heavy alkaline-earth hydrides (BaH with wB97M-V).  The fallback
+    ladder is: level shifts, Newton, then a converged UKS density, which is a
+    valid two-spin-block guess for ROKS.
+    """
+    # The seed only needs to place the CPP SCF in the right basin; a tight
+    # 1e-10 plain-DFT convergence is not required and can stall for ROKS.
+    seed_tol = max(conv_tol, 1.0e-8)
+    base = dft.ROKS(mol, xc=xc) if restricted else dft.UKS(mol, xc=xc)
+    base.conv_tol = seed_tol
+    base.max_cycle = max_cycle
+    base.verbose = verbose
+    base.kernel(dm0=dm0)
+    if base.converged:
+        return base.make_rdm1()
+
+    for shift in (0.2, 0.5, 1.0, 2.0):
+        base.level_shift = shift
+        base.kernel(dm0=dm0)
+        if base.converged:
+            return base.make_rdm1()
+
+    try:
+        newton = base.newton()
+        newton.conv_tol = conv_tol
+        newton.max_cycle = 100
+        newton.verbose = verbose
+        newton.kernel(dm0=dm0)
+        if newton.converged:
+            return newton.make_rdm1()
+    except Exception:
+        pass
+
+    if restricted:
+        uks = dft.UKS(mol, xc=xc)
+        uks.conv_tol = seed_tol
+        uks.max_cycle = max_cycle
+        uks.verbose = verbose
+        uks.kernel(dm0=dm0)
+        if uks.converged:
+            dm_uks = uks.make_rdm1()
+            base.level_shift = 0.0
+            base.kernel(dm0=dm_uks)
+            if base.converged:
+                return base.make_rdm1()
+            for shift in (0.2, 0.5, 1.0, 2.0):
+                base.level_shift = shift
+                base.kernel(dm0=dm_uks)
+                if base.converged:
+                    return base.make_rdm1()
+            # A converged UKS density is already a valid seed for the CPP
+            # ROKS SCF; do not require the plain ROKS seed to converge.
+            return dm_uks
+
+    raise RuntimeError(f"CPP-free {type(base).__name__} did not converge")
+
+
+def _run_cpp_dft(mol, cpp_params, xc, restricted, cpp_center, core_indices, charges,
+                 conv_tol, max_cycle, dm0, verbose, cpp_data, centers=None):
+    cls = CPP_ROKS if restricted else CPP_UKS
+    mf = cls(mol, cpp_params, cpp_center, core_indices, charges, xc=xc,
+             centers=centers)
+    if cpp_data is not None:
+        mf._set_cpp_data(*cpp_data)
+    if dm0 is None:
+        dm0 = _plain_dft_density(mol, xc, restricted, conv_tol, max_cycle, verbose)
+    mf.conv_tol = conv_tol
+    mf.max_cycle = max_cycle
+    mf.verbose = verbose
+    mf.kernel(dm0=dm0)
+    if mf.converged:
+        return mf
+    for shift in [0.2, 0.5, 1.0, 2.0]:
+        mf.level_shift = shift
+        mf.kernel(dm0=dm0)
+        if mf.converged:
+            return mf
+    newton = mf.newton()
+    newton.conv_tol = conv_tol
+    newton.max_cycle = 100
+    newton.verbose = verbose
+    newton.kernel(dm0=dm0)
+    if newton.converged:
+        return newton
+    raise RuntimeError(f"CPP-{cls.__name__} ({xc}) did not converge")
+
+
+def run_cpp_uks(mol, cpp_params, xc="PBE", cpp_center=0, core_indices=None, charges=None,
+                conv_tol=1.0e-10, max_cycle=200, dm0=None, verbose=0, cpp_data=None,
+                centers=None):
+    return _run_cpp_dft(
+        mol, cpp_params, xc, False, cpp_center, core_indices, charges,
+        conv_tol, max_cycle, dm0, verbose, cpp_data, centers=centers,
+    )
+
+
+def run_cpp_roks(mol, cpp_params, xc="PBE", cpp_center=0, core_indices=None, charges=None,
+                 conv_tol=1.0e-10, max_cycle=200, dm0=None, verbose=0, cpp_data=None,
+                 centers=None):
+    return _run_cpp_dft(
+        mol, cpp_params, xc, True, cpp_center, core_indices, charges,
+        conv_tol, max_cycle, dm0, verbose, cpp_data, centers=centers,
+    )

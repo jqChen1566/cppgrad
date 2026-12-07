@@ -10,11 +10,11 @@ def load_cpp_params(path, element):
     if cutoff["form"] != "fuentealba_1987":
         raise ValueError(f"unsupported cutoff form: {cutoff['form']}")
     rho = float(cutoff["rho"])
-    n_e = int(cutoff["n_e"])
+    n_e = float(cutoff["n_e"])
     if rho <= 0.0:
         raise ValueError("rho must be positive")
-    if n_e not in (1, 2):
-        raise ValueError("n_e must be 1 or 2")
+    if n_e <= 0.0:
+        raise ValueError("n_e must be positive")
     delta_c = cutoff.get("delta_c")
     n_c = cutoff.get("n_c")
     if delta_c is not None:
