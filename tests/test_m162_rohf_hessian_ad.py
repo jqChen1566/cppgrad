@@ -69,3 +69,21 @@ def test_hessian_matches_ad_fd(data):
         fd = (gp - gm) / 2.0e-4
         errs.append(np.abs(hess[:, k] - fd).max())
     assert max(errs) < 1.0e-6
+
+
+@pytest.mark.skipif(
+    not os.environ.get("CPPGRAD_SLOW"),
+    reason="nuclear Hessian scan (set CPPGRAD_SLOW=1 to run)")
+def test_nuclear_hessian_frequency(data):
+    from cppgrad.rohf_hessian import nuclear_hessian
+    mf = data
+    hess = nuclear_hessian(mf)
+    mass = np.array([40.078, 1.008]) * 1822.888486209
+    ndof = hess.shape[0]
+    hm = np.zeros((ndof, ndof))
+    for a in range(ndof):
+        for b in range(ndof):
+            hm[a, b] = hess[a, b] / np.sqrt(mass[a // 3] * mass[b // 3])
+    ev = np.linalg.eigvalsh(hm)
+    omega = np.sqrt(np.clip(ev.max(), 0.0, None)) * 219474.6313705
+    assert abs(omega - 1303.71) < 1.0

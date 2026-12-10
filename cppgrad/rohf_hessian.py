@@ -50,8 +50,14 @@ def _cpp_energy_all(mf, geom, pa, pb):
     return total
 
 
-def energy_functional(mf, mo=None, occ=None):
-    """Return (energy(x), pairs) for the ROHF+CPP energy functional."""
+def energy_functional(mf, mo=None, occ=None, s_metric=False, s0=None):
+    """Return (energy(x), pairs) for the ROHF+CPP energy functional.
+
+    With ``s_metric=True`` the orbitals are parameterized as
+    ``C(X;R) = S(R)^(-1/2) S0^(1/2) C0 expm(X)``, which satisfies
+    ``C^T S(R) C = I`` at every geometry and reduces to ``C0`` at R0.
+    The geometric derivatives then include the overlap/Pulay terms.
+    """
     mo = np.asarray(mf.mo_coeff if mo is None else mo)
     occ = np.asarray(mf.mo_occ if occ is None else occ)
     nmo = mo.shape[1]
@@ -65,6 +71,14 @@ def energy_functional(mf, mo=None, occ=None):
     c0 = jnp.asarray(mo)
     h_j = jnp.asarray(h)
     eri_j = jnp.asarray(eri)
+    s0_half = None
+    if s_metric:
+        s0 = mf.mol.intor("int1e_ovlp") if s0 is None else np.asarray(s0)
+        w0, v0 = np.linalg.eigh(s0)
+        s0_half = jnp.asarray(v0 @ np.diag(np.sqrt(w0)) @ v0.T)
+        s_cur = jnp.asarray(mf.mol.intor("int1e_ovlp"))
+        w, v = jnp.linalg.eigh(s_cur)
+        s_inv_sqrt = v @ jnp.diag(1.0 / jnp.sqrt(w)) @ v.T
 
     def unpack(x):
         xm = jnp.zeros((nmo, nmo))
@@ -75,6 +89,8 @@ def energy_functional(mf, mo=None, occ=None):
 
     def energy(x):
         c = c0 @ expm(unpack(x))
+        if s_metric:
+            c = s_inv_sqrt @ s0_half @ c
         ca = c[:, occ_a_j]
         cb = c[:, occ_b_j]
         pa = ca @ ca.T
@@ -104,3 +120,76 @@ def orbital_hessian(mf, mo=None, occ=None):
     grad = np.asarray(jax.grad(energy)(x0))
     hess = np.asarray(jax.hessian(energy)(x0))
     return 0.5 * (hess + hess.T), grad, pairs
+
+
+def nuclear_hessian(mf, mo=None, occ=None, delta=1.0e-3):
+    """ROHF+CPP nuclear Hessian (Cartesian, 3N x 3N).
+
+    The skeleton S = d2E/dR2 and the mixed M = d2E/dR dX are finite
+    differences of the JAX energy functional with the S-metric
+    parameterization (so the overlap/Pulay terms are included); the
+    orbital response is the analytic H_XX from :func:`orbital_hessian`:
+
+        H_nuc = S - M^T H_XX^{-1} M.
+    """
+    from cppgrad.scf_cpp import CPP_ROHF
+
+    mo = np.asarray(mf.mo_coeff if mo is None else mo)
+    occ = np.asarray(mf.mo_occ if occ is None else occ)
+    geom0 = np.asarray(mf.mol.atom_coords(unit="Bohr"))
+    s0 = mf.mol.intor("int1e_ovlp")
+    hess_xx, _, pairs = orbital_hessian(mf, mo, occ)
+    npar = len(pairs)
+
+    def mf_at(coords):
+        mol = mf.mol.copy()
+        mol.set_geom_(np.asarray(coords), unit="Bohr")
+        mol.build()
+        params = mf.cpp_params_list
+        params = params[0] if len(params) == 1 else list(params)
+        return CPP_ROHF(mol, params, 0, mf.core_indices, mf.charges,
+                        centers=mf.centers)
+
+    def energy_at(coords):
+        energy, _ = energy_functional(mf_at(coords), mo=mo, occ=occ,
+                                      s_metric=True, s0=s0)
+        return float(energy(jnp.zeros(npar)))
+
+    def gradx_at(coords):
+        energy, _ = energy_functional(mf_at(coords), mo=mo, occ=occ,
+                                      s_metric=True, s0=s0)
+        return np.asarray(jax.grad(energy)(jnp.zeros(npar)))
+
+    ndof = 3 * mf.mol.natm
+    base = geom0.copy()
+    e0 = energy_at(base)
+    skel = np.zeros((ndof, ndof))
+    for a in range(ndof):
+        for b in range(a, ndof):
+            if a == b:
+                cp = base.copy(); cp[a // 3, a % 3] += delta
+                cm = base.copy(); cm[a // 3, a % 3] -= delta
+                val = (energy_at(cp) - 2.0 * e0 + energy_at(cm)) / delta ** 2
+            else:
+                def shifted(da, db):
+                    c = base.copy()
+                    for d in (da, db):
+                        if d >= 0:
+                            c[d // 3, d % 3] += delta
+                        else:
+                            d = -d
+                            c[d // 3, d % 3] -= delta
+                    return energy_at(c)
+                epp = shifted(a, b)
+                epm = shifted(a, -b)
+                emp = shifted(-a, b)
+                emm = shifted(-a, -b)
+                val = (epp - epm - emp + emm) / (4.0 * delta ** 2)
+            skel[a, b] = skel[b, a] = val
+
+    mixed = np.zeros((ndof, npar))
+    for a in range(ndof):
+        cp = base.copy(); cp[a // 3, a % 3] += delta
+        cm = base.copy(); cm[a // 3, a % 3] -= delta
+        mixed[a] = (gradx_at(cp) - gradx_at(cm)) / (2.0 * delta)
+    return skel - mixed @ np.linalg.solve(hess_xx, mixed.T)
