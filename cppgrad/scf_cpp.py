@@ -104,6 +104,23 @@ def _normalize_last(value, default):
     return value
 
 
+def _last_kwargs(dm_last, vhf_last):
+    """Forward only real previous arrays to the base ``get_veff``.
+
+    Omitting the argument lets the base class apply its own "no previous
+    density" default, so the override does not depend on the sentinel value
+    (0 on PySCF <=2.13, None on >=2.14, or any future convention).  The
+    historical 0 sentinel is dropped explicitly; a real density matrix is
+    always an array.
+    """
+    out = {}
+    if dm_last is not None and not (np.isscalar(dm_last) and dm_last == 0):
+        out["dm_last"] = dm_last
+    if vhf_last is not None and not (np.isscalar(vhf_last) and vhf_last == 0):
+        out["vhf_last"] = vhf_last
+    return out
+
+
 def _tagged_add(vhf, extra):
     """Add a matrix to an effective potential while preserving PySCF tags.
 
@@ -131,16 +148,27 @@ class _CPPMixin:
 
     def _init_cpp(self, mol, cpp_params, cpp_center, core_indices, charges,
                   centers=None):
-        self.cpp_params = dict(cpp_params)
+        if isinstance(cpp_params, (list, tuple)):
+            params_list = [dict(p) for p in cpp_params]
+        else:
+            params_list = [dict(cpp_params)]
         if centers is None:
             self.centers = [int(cpp_center)]
         else:
             self.centers = [int(c) for c in centers]
         if not self.centers:
             raise ValueError("at least one CPP centre is required")
+        if len(params_list) == 1 and len(self.centers) > 1:
+            params_list = params_list * len(self.centers)
+        if len(params_list) != len(self.centers):
+            raise ValueError(
+                "cpp_params and centers must have the same length")
+        self.cpp_params_list = params_list
+        self.cpp_params = params_list[0]
         self.cpp_center = self.centers[0]
         self.core_indices = list(core_indices) if core_indices is not None else [0]
-        self.charges = list(charges) if charges is not None else [float(cpp_params["core_charge"])]
+        self.charges = (list(charges) if charges is not None
+                        else [float(self.cpp_params["core_charge"])])
         self.basis = extract_basis(mol)
         self.atomic_ref_energy = 0.0
         self.atomic_ref_parts = []
@@ -172,15 +200,14 @@ class _CPPMixin:
         key = np.asarray(geom, dtype=np.float64).tobytes()
         if self._cache_key != key:
             data = []
-            for center in self.centers:
+            for center, p in zip(self.centers, self.cpp_params_list):
                 u, u2 = ao_matrices(
                     geom, self.basis, center,
-                    self.cpp_params["alpha"], self.cpp_params["lam"],
-                    self.cpp_params["n_e"],
+                    p["alpha"], p["lam"], p["n_e"],
                 )
                 fcore = core_field(
                     geom, center, self.core_indices, self.charges,
-                    self.cpp_params.get("delta_c"), self.cpp_params.get("n_c"),
+                    p.get("delta_c"), p.get("n_c"),
                 )
                 data.append((np.asarray(u), np.asarray(u2), np.asarray(fcore)))
             self._data = data
@@ -196,12 +223,27 @@ class _CPPMixin:
             arr = np.array([arr * 0.5, arr * 0.5])
         return arr
 
+    def _to_cart_dm(self, dm):
+        """Transform spin densities from spherical to Cartesian AOs."""
+        if not getattr(self.basis, "spherical", False):
+            return dm
+        c2s = self.basis.cart2sph
+        return np.asarray([c2s @ dm[s] @ c2s.T for s in range(dm.shape[0])])
+
+    def _from_cart_fock(self, fock):
+        """Transform spin Fock blocks from Cartesian to spherical AOs."""
+        if not getattr(self.basis, "spherical", False):
+            return fock
+        c2s = self.basis.cart2sph
+        return np.asarray([c2s.T @ fock[s] @ c2s for s in range(fock.shape[0])])
+
     def _cpp_fock(self, dm):
-        dm = self._as_spin_dm(dm)
+        dm = self._to_cart_dm(self._as_spin_dm(dm))
         ptot = dm[0] + dm[1]
-        alpha = self.cpp_params["alpha"]
         out = np.zeros_like(dm)
-        for u, u2, fcore in self._cpp_data():
+        for (u, u2, fcore), p in zip(self._cpp_data(),
+                                     self.cpp_params_list):
+            alpha = p["alpha"]
             tr_u = np.einsum("mn,xnm->x", ptot, u)
             field = fcore - tr_u
             for s in range(2):
@@ -209,14 +251,15 @@ class _CPPMixin:
                 for x in range(3):
                     mat = mat + u[x] @ dm[s] @ u[x]
                 out[s] += alpha * mat
-        return out
+        return self._from_cart_fock(out)
 
     def _cpp_energy(self, dm):
-        dm = self._as_spin_dm(dm)
+        dm = self._to_cart_dm(self._as_spin_dm(dm))
         ptot = dm[0] + dm[1]
-        alpha = self.cpp_params["alpha"]
         energy = 0.0
-        for u, u2, fcore in self._cpp_data():
+        for (u, u2, fcore), p in zip(self._cpp_data(),
+                                     self.cpp_params_list):
+            alpha = p["alpha"]
             tr_u = np.einsum("mn,xnm->x", ptot, u)
             field = fcore - tr_u
             tr_u2 = np.einsum("mn,nm->", ptot, u2)
@@ -258,12 +301,10 @@ class CPP_ROHF(_CPPMixin, rohf_mod.ROHF):
         return f
 
     def get_veff(self, mol=None, dm=None, dm_last=None, vhf_last=None, hermi=1):
-        # PySCF <=2.13 used 0 as the "no previous density" sentinel; >=2.14
-        # uses None and calls dm_last.ndim.  Normalize to the installed
-        # convention before delegating.
-        dm_last = _normalize_last(dm_last, _ROHF_LAST_DEFAULT)
-        vhf_last = _normalize_last(vhf_last, _ROHF_LAST_DEFAULT)
-        vhf = super().get_veff(mol, dm, dm_last, vhf_last, hermi)
+        # Forward only real previous arrays; the base class applies its own
+        # "no previous density" default (0 on PySCF <=2.13, None on >=2.14).
+        vhf = super().get_veff(mol, dm, hermi=hermi,
+                               **_last_kwargs(dm_last, vhf_last))
         if dm is None:
             dm = self.make_rdm1()
         return np.asarray(vhf) + self._cpp_fock(dm)
@@ -292,11 +333,10 @@ class _CPPKS(_CPPMixin):
     """
 
     def get_veff(self, mol=None, dm=None, dm_last=None, vhf_last=None, hermi=1):
-        # See CPP_ROHF.get_veff: normalize the PySCF <=2.13 (0) and >=2.14
-        # (None) sentinels before handing the arrays to the base class.
-        dm_last = _normalize_last(dm_last, _KS_LAST_DEFAULT)
-        vhf_last = _normalize_last(vhf_last, _KS_LAST_DEFAULT)
-        vhf = super().get_veff(mol, dm, dm_last, vhf_last, hermi)
+        # See CPP_ROHF.get_veff: omit the sentinel so the base class uses its
+        # own "no previous density" default.
+        vhf = super().get_veff(mol, dm, hermi=hermi,
+                               **_last_kwargs(dm_last, vhf_last))
         if dm is None:
             dm = self.make_rdm1()
         return _tagged_add(vhf, self._cpp_fock(dm))
@@ -334,8 +374,13 @@ class CPP_ROKS(_CPPKS, roks_mod.ROKS):
 def _alpha0_density(mf, mol, cpp_params, cpp_center, core_indices, charges,
                     conv_tol, max_cycle, verbose, centers=None):
     mf._cpp_data()
-    guess_params = dict(cpp_params)
-    guess_params["alpha"] = 0.0
+    if isinstance(cpp_params, (list, tuple)):
+        guess_params = [dict(p) for p in cpp_params]
+        for p in guess_params:
+            p["alpha"] = 0.0
+    else:
+        guess_params = dict(cpp_params)
+        guess_params["alpha"] = 0.0
     guess = CPP_ROHF(mol, guess_params, cpp_center, core_indices, charges,
                     centers=centers)
     guess._data = mf._data
@@ -354,6 +399,9 @@ def run_cpp_rohf(mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
     mf = CPP_ROHF(mol, cpp_params, cpp_center, core_indices, charges,
                   centers=centers)
     if atomic_reference:
+        if isinstance(cpp_params, (list, tuple)):
+            raise ValueError(
+                "atomic_reference supports one parameter set, not a list")
         from cppgrad.atomic_ref import atomic_reference_energy
         e_ref, parts = atomic_reference_energy(mol, cpp_params, [cpp_center])
         mf.atomic_ref_energy = e_ref

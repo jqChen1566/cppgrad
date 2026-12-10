@@ -71,7 +71,7 @@ checkout, with conda, or with Docker.
 ### From a wheel
 
 ```bash
-python -m pip install cppgrad-0.2.2-py3-none-any.whl
+python -m pip install cppgrad-0.3.0-py3-none-any.whl
 ```
 
 ### From a source checkout
@@ -182,15 +182,31 @@ replace `build_diatomic` with `build_diatomic_custom` and pass the basis name.
 ## JAX compilation cost
 
 The first JAX call in a process includes tracing and XLA compilation and can
-take tens of seconds even for a small molecule. `cppgrad.core.cpp_gradient`
-constructs a new derivative graph on every call, so calling it inside a
-geometry loop recompiles it each time. `cpp_gradient` selects the mode from the
-basis: reverse mode for l <= 2 and forward mode (`jax.jacfwd`) when any shell
-has l >= 3, because reverse mode through the moment table is memory-prohibitive
-on f and g shells. The first forward compile is also expensive (about 1505 s
-for CaH 1f including compilation); later calls are cheap. Section 3.2 of
-`docs/INSTALL_AND_PERFORMANCE.md` gives measured values. For production scans
-and optimizations, build the differentiated callable once and reuse it:
+take tens of seconds even for a small molecule. `cpp_gradient` uses
+`kernel='geom'` by default: the backward pass is an analytic VJP and the energy
+value is unchanged. For scans, optimizations, and MD, pass `cache=True`
+(geom only) to trace the program once per basis and parameter set and execute
+the stored jaxpr on later geometries:
+
+```python
+from cppgrad.contract import total_gradient
+
+grad = total_gradient(mf, params)               # geom, re-traces each call
+grad = total_gradient(mf, params, cache=True)   # reuse across geometries
+```
+
+On the CaH/SrH/BaH 6s4p2d systems the uncached geom gradient is 52-63 s per
+geometry after the first call; the cached gradient is 9.8-10.7 s against a
+12.4-13.3 s geometry evaluation (c = 0.77-0.83, N* < 1), and the first cached
+call costs 127-129 s (trace + XLA compile). The small stuttgart_dz/STO-3G
+systems show the same pattern (geom c = 1.7-2.5, cached c = 0.27-0.44).
+`kernel='eager'` retains the previous AD path for comparison; its `mode`
+argument (auto/reverse/forward) applies only to that path, with forward mode
+when any shell has l >= 3 because reverse mode through the moment table is
+memory-prohibitive on f and g shells.
+
+For a custom jitted function (e.g., a different loss), build it once and reuse
+it:
 
 ```python
 import jax
@@ -210,8 +226,10 @@ grad_fn = jax.jit(jax.grad(energy, argnums=0))  # l <= 2
 grad = grad_fn(geom, dm_alpha, dm_beta)  # compiled once per shape
 ```
 
-See `docs/INSTALL_AND_PERFORMANCE.md` for measured first-call and reuse
-timings, persistent compilation cache settings, and guidance on closures.
+The low-level example above uses the eager kernel (`cpp_energy`'s default);
+pass `kernel='geom'` to use the analytic VJP in a custom function. See
+`docs/INSTALL_AND_PERFORMANCE.md` for measured first-call and reuse timings,
+persistent compilation cache settings, and guidance on closures.
 
 ## Validation
 
@@ -232,6 +250,13 @@ timings, persistent compilation cache settings, and guidance on closures.
   because the CPP parameters are not optimized. There is no `test_m4.py`; M4
   was the YbF/YbO pilot, not a contract test.
 
+## Scope
+
+`cppgrad` provides CPP energies and analytic gradients for the SCF drivers in
+this package. The paper's DFT tables and ROHF-CPP columns were produced with
+these drivers and the 6s4p2d/cc-pVDZ basis; the DLPNO-CCSD(T) column of the SI
+comparison was produced with ORCA and is not part of `cppgrad`.
+
 ## Known limitations
 
 - Multiple CPP centres are supported through `centers=[...]`; the Fock, energy,
@@ -244,39 +269,45 @@ timings, persistent compilation cache settings, and guidance on closures.
   work. The fallback is needed at multi-solution geometries such as CaH
   6s4p2d at 3.80 bohr, where the level-shift-only ladder can collapse.
 - The default `ao_matrices` path is eager. `ao_matrices_jit` is opt-in for
-  performance work; at multi-solution geometries the jitted path can select a
-  different SCF branch, so validate against the eager path first.
-- The paper's DFT tables and the ROHF-CPP columns use the package's SCF
-  drivers with the 6s4p2d/cc-pVDZ basis; the DLPNO-CCSD(T) column of the SI
-  comparison uses ORCA, not cppgrad. The f/g rows use l=3/l=4; the g-gradient
-  caveat below applies.
+  performance work; in separate processes its integrals and SCF terminal states
+  agree with the eager path to 1e-15 (CaH 6s4p2d, 4.00-3.80 bohr, same
+  occupations and cycles). Calling a jit integral or gradient before an SCF in
+  the same process can still trigger the known pseudo-solution (M83), so keep
+  the eager path for SCF work and validate any new multi-solution geometry
+  against it.
 - Cartesian Gaussian functions with angular momentum up to g (l <= 4). The f
   functions (l = 3) are fully validated for production. The g functions (l = 4)
-  are implemented, but their first compilation costs about 13-14 minutes and
-  reaches a peak of about 13.5 GB in the validation environment, and their
-  gradients have not been independently validated; treat g as usable but
-  expensive for production.
-- The basis is extracted through PySCF's `mol._bas` and `mol._env` arrays, so
-  the molecule must be built with `cart=True` from standard PySCF basis input.
+  are implemented and their gradients are validated in forward mode on a 24-AO
+  CaH test: five FD steps (1e-3 to 5e-5 bohr) agree with the analytic gradient
+  at 2.6e-9 to 6.6e-12 Hartree/bohr (the error scales as h^2), and a five-point
+  radial formula agrees to 5e-15. Reverse mode is not used for l >= 3 because
+  its memory is prohibitive. g remains expensive in production (forward-mode
+  compilation and memory); treat it as usable but costly.
+- Cartesian (`cart=True`) and spherical (`cart=False`) Gaussian bases are
+  supported. The CPP integrals are built in the Cartesian basis; for spherical
+  input the density and Fock matrix are transformed with
+  `mol.cart2sph_coeff()` (`P_cart = C P_sph C^T`, `F_sph = C^T F_cart C`).
+  Cartesian d/f/g shells carry extra s-like components, so a Cartesian SCF can
+  be variationally lower than the spherical one; the CPP contribution at a
+  given physical density is identical.
 - The gradient is valid at a converged variational SCF point. There is no
   coupled-perturbed response solver for non-variational wavefunctions.
-- `cpp_gradient` recompiles its derivative graph on every call; build the
-  differentiated callable once and reuse it for scans (see above).
-- `cpp_gradient` uses `mode='auto'` by default: bases with any l >= 3 shell are
+- `cpp_gradient` uses `kernel='geom'` by default. The first call compiles the
+  program; for repeated geometries pass `cache=True` (see above). Without the
+  cache, every call re-traces the derivative graph.
+- The `kernel='eager'` path uses `mode='auto'`: bases with any l >= 3 shell are
   differentiated in forward mode (`jax.jacfwd`); l <= 2 keeps reverse mode.
   Explicit `mode='reverse'` is refused for l >= 3 because the first compile of
   CaH 1f (nao 45) exceeded 30 min and ~125 GB RSS on Linux. Forward mode
   completed the same case in 1505 s including compilation, with cheap
-  subsequent calls.
+  subsequent calls. The default `kernel='geom'` path does not use `mode`.
 - Parameters for elements other than Ca, Sr, and Ba are provisional; their
   static polarizabilities were taken from the Mitroy-Safronova-Clark
   compilation and were not independently re-fitted.
-- The `get_veff` overrides in `cppgrad/scf_cpp.py` detect the `dm_last` default
-  of the installed PySCF base class and translate the sentinel accordingly:
-  `0` for PySCF up to 2.13, `None` from 2.14.0 onward. The boundary is
-  PySCF 2.14.0, not 2.15. If a future PySCF release changes this interface
-  again, the detection reads the default from the base method at import time,
-  so a new sentinel convention may need an explicit update.
+- The `get_veff` overrides in `cppgrad/scf_cpp.py` forward only real arrays and
+  omit the `dm_last`/`vhf_last` sentinels, so the installed PySCF base class
+  applies its own default. The overrides no longer depend on whether that
+  default is `0` or `None`.
 
 ## Citation
 

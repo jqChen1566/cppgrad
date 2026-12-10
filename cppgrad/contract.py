@@ -5,8 +5,18 @@ import pyscf.grad.rohf
 from cppgrad.core import cpp_energy, cpp_gradient, extract_basis
 
 
+def _params_per_center(params, ncenters):
+    if isinstance(params, (list, tuple)):
+        plist = list(params)
+    else:
+        plist = [params] * ncenters
+    if len(plist) != ncenters:
+        raise ValueError("params and centers must have the same length")
+    return plist
+
+
 def total_gradient(mf, params, cpp_center=0, core_indices=None, charges=None,
-                   centers=None):
+                   centers=None, cache=False):
     dm = (mf._as_spin_dm(mf.make_rdm1())
           if hasattr(mf, "_as_spin_dm") else np.asarray(mf.make_rdm1()))
     geom = mf.mol.atom_coords(unit="Bohr")
@@ -16,27 +26,29 @@ def total_gradient(mf, params, cpp_center=0, core_indices=None, charges=None,
         core_indices = getattr(mf, "core_indices", (0, 1))
     if charges is None:
         charges = getattr(mf, "charges", (2.0, 1.0))
+    plist = _params_per_center(params, len(centers))
     grad_hf = np.asarray(mf.Gradients().grad())
     grad_cpp = np.zeros_like(np.asarray(geom))
-    for center in centers:
+    for center, p in zip(centers, plist):
         grad_cpp += np.asarray(cpp_gradient(
             geom, dm[0], dm[1], mf.basis, center,
-            params["alpha"], params["lam"], params["n_e"],
+            p["alpha"], p["lam"], p["n_e"],
             list(core_indices), list(charges),
-            params.get("delta_c"), params.get("n_c"),
+            p.get("delta_c"), p.get("n_c"), cache=cache,
         ))
     return grad_hf + grad_cpp
 
 
 def _cpp_energy_centers(geom, dm, basis, params, centers, core_indices,
                         charges):
+    plist = _params_per_center(params, len(centers))
     total = 0.0
-    for center in centers:
+    for center, p in zip(centers, plist):
         total += float(cpp_energy(
             geom, dm[0], dm[1], basis, center,
-            params["alpha"], params["lam"], params["n_e"],
+            p["alpha"], p["lam"], p["n_e"],
             list(core_indices), list(charges),
-            params.get("delta_c"), params.get("n_c"),
+            p.get("delta_c"), p.get("n_c"),
         ))
     return total
 
