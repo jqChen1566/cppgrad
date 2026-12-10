@@ -263,11 +263,16 @@ comparison was produced with ORCA and is not part of `cppgrad`.
   and gradient are sums over centres. The legacy scalar `cpp_center` remains
   for one-centre calls. All other nuclei enter each centre's core field as
   point charges.
-- The Newton fallback is enabled by default (`newton_fallback=True`). The base
-  ROHF orbital Hessian lacks the CPP density derivative, so the fallback can
-  land on a pseudo-solution; CPP-aware second-order convergence remains future
-  work. The fallback is needed at multi-solution geometries such as CaH
-  6s4p2d at 3.80 bohr, where the level-shift-only ladder can collapse.
+- The Newton fallback is enabled by default (`newton_fallback=True`). The ROHF
+  orbital Hessian now includes the CPP density response: `CPP_ROHF.gen_response`
+  adds alpha * [-Tr(dP u) u + sum_x u_x dP_s u_x], and the response kernel agrees
+  with finite differences of the CPP Fock to 4e-18. At CaH 6s4p2d 3.80 bohr the
+  fallback reaches the production branch, the 67-dimensional orbital Hessian is
+  positive definite, and a 15-point regression reproduces the production
+  energies to 5.8e-15. A finite-difference check of the full Hessian-vector
+  product against a naive rotational FD differs by 2.7e-5; the same difference
+  is present with the CPP response disabled, so it comes from the base
+  ROHF/SOSCF Hessian or the FD gauge, not from the CPP term.
 - The default `ao_matrices` path is eager. `ao_matrices_jit` is opt-in for
   performance work; in separate processes its integrals and SCF terminal states
   agree with the eager path to 1e-15 (CaH 6s4p2d, 4.00-3.80 bohr, same
