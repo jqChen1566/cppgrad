@@ -193,3 +193,51 @@ def nuclear_hessian(mf, mo=None, occ=None, delta=1.0e-3):
         cm = base.copy(); cm[a // 3, a % 3] -= delta
         mixed[a] = (gradx_at(cp) - gradx_at(cm)) / (2.0 * delta)
     return skel - mixed @ np.linalg.solve(hess_xx, mixed.T)
+
+
+def bond_curvature(mf, delta=1.0e-3):
+    """Bond-stretch curvature d2E/dR2 for a diatomic along z.
+
+    Uses the S-metric energy functional and the analytic orbital Hessian:
+    k = S_vv - M_v H_XX^{-1} M_v with v the unit bond-stretch direction
+    (atom 0: -z/2, atom 1: +z/2).
+    """
+    from cppgrad.scf_cpp import CPP_ROHF
+
+    mo = np.asarray(mf.mo_coeff)
+    occ = np.asarray(mf.mo_occ)
+    base = np.asarray(mf.mol.atom_coords(unit="Bohr"))
+    s0 = mf.mol.intor("int1e_ovlp")
+    hess_xx, _, pairs = orbital_hessian(mf, mo, occ)
+    npar = len(pairs)
+
+    def mf_at(coords):
+        mol = mf.mol.copy()
+        mol.set_geom_(np.asarray(coords), unit="Bohr")
+        mol.build()
+        params = mf.cpp_params_list
+        params = params[0] if len(params) == 1 else list(params)
+        return CPP_ROHF(mol, params, 0, mf.core_indices, mf.charges,
+                        centers=mf.centers)
+
+    def energy_at(coords):
+        energy, _ = energy_functional(mf_at(coords), mo=mo, occ=occ,
+                                      s_metric=True, s0=s0)
+        return float(energy(jnp.zeros(npar)))
+
+    def gradx_at(coords):
+        energy, _ = energy_functional(mf_at(coords), mo=mo, occ=occ,
+                                      s_metric=True, s0=s0)
+        return np.asarray(jax.grad(energy)(jnp.zeros(npar)))
+
+    def shift(t):
+        c = base.copy()
+        c[0, 2] -= 0.5 * t
+        c[1, 2] += 0.5 * t
+        return c
+
+    e0 = energy_at(base)
+    skel = (energy_at(shift(delta)) - 2.0 * e0
+            + energy_at(shift(-delta))) / delta ** 2
+    mixed = (gradx_at(shift(delta)) - gradx_at(shift(-delta))) / (2.0 * delta)
+    return skel - float(mixed @ np.linalg.solve(hess_xx, mixed))

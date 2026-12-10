@@ -87,3 +87,20 @@ def test_nuclear_hessian_frequency(data):
     ev = np.linalg.eigvalsh(hm)
     omega = np.sqrt(np.clip(ev.max(), 0.0, None)) * 219474.6313705
     assert abs(omega - 1303.71) < 1.0
+
+
+@pytest.mark.skipif(
+    not os.environ.get("CPPGRAD_SLOW"),
+    reason="6s4p2d bond frequency (set CPPGRAD_SLOW=1 to run)")
+def test_6s4p2d_bond_frequency():
+    from cppgrad.rohf_hessian import bond_curvature
+    from cppgrad.scf import build_diatomic_medium
+    params = load_cpp_params(os.path.join(ROOT, "params", "Ca_CPP.json"), "Ca")
+    mol = build_diatomic_medium("Ca", 3.78733, basis_h="cc-pvdz")
+    mf = run_cpp_rohf(mol, params, 0, [0, 1], [2.0, 1.0],
+                      conv_tol=1.0e-10)
+    k = bond_curvature(mf)
+    mass = np.array([40.078, 1.008]) * 1822.888486209
+    mu = mass[0] * mass[1] / (mass[0] + mass[1])
+    omega = np.sqrt(k / mu) * 219474.6313705
+    assert abs(omega - 1291.04) < 0.5
