@@ -81,3 +81,46 @@ def test_uhf_hessian_matches_rohf_gradient_fd():
             hess_fd[:, :, i, x] = (grads[0] - grads[1]) / (2.0 * step)
 
     assert np.max(np.abs(hess_uhf - hess_fd)) < 1.0e-5
+
+
+@pytest.mark.xfail(strict=True,
+                   reason="soscf ROHF h_op has systematic errors up to 7.9e-3 "
+                          "for a few rotations (open-shell coupling)")
+def test_rohf_h_op_matches_rotational_fd():
+    """The CPHF base must agree with a rotational finite difference to 1e-6.
+
+    The soscf ROHF h_op from ``gen_g_hop_rohf`` agrees with the rotational
+    FD for most rotations to ~3e-7 but has systematic errors of 1e-3 to
+    8e-3 for a few columns (0, 6, 12, 14 on the small CaH basis).  The
+    errors are independent of the FD step (1e-4 to 1e-2), so they are a
+    property of the ROHF h_op, not of the finite difference.
+    """
+    from cppgrad.params import load_cpp_params
+    from cppgrad.scf_cpp import build_diatomic, run_cpp_rohf
+
+    params = load_cpp_params(os.path.join(ROOT, "params", "Ca_CPP.json"), "Ca")
+    mol = build_diatomic("Ca", 4.0)
+    mf = run_cpp_rohf(mol, params, 0, [0, 1], [2.0, 1.0],
+                      conv_tol=1.0e-10)
+    newton = mf.newton()
+    mo, occ = mf.mo_coeff, mf.mo_occ
+    fock = mf.get_fock(dm=mf.make_rdm1(mo, occ))
+    g, hop, _ = newton.gen_g_hop(mo, occ, fock)
+    n = g.size
+    eye = np.eye(n)
+    hess = np.zeros((n, n))
+    for i in range(n):
+        hess[:, i] = np.asarray(hop(eye[i]))
+    hess = 0.5 * (hess + hess.T)
+
+    def rot_grad(vec, step):
+        u = newton.update_rotate_matrix(vec * step, occ)
+        mo_t = newton.rotate_mo(mo, u)
+        dm_t = mf.make_rdm1(mo_t, occ)
+        f_t = mf.get_fock(dm=dm_t)
+        return np.asarray(newton.gen_g_hop(mo_t, occ, f_t)[0])
+
+    step = 1.0e-3
+    for i in (0, 6, 12, 14):
+        fd = (rot_grad(eye[i], step) - rot_grad(-eye[i], step)) / (2.0 * step)
+        assert np.abs(hess[:, i] - fd).max() < 1.0e-6
