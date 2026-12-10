@@ -1,0 +1,72 @@
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+{"stage": "plain", "E": -132.15219588187958, "conv": true, "cycles": 10, "t": 2.0}
+
+
+******** <class 'cppgrad.scf_cpp.CPP_ROHF'> ********
+method = CPP_ROHF
+initial guess = minao
+damping factor = 0
+level_shift factor = 0.2
+DIIS disabled
+SCF conv_tol = 1e-10
+SCF conv_tol_grad = None
+SCF max_cycles = 50
+direct_scf = True
+direct_scf_tol = 1e-13
+chkfile to save SCF result = /tmp/tmprc1w6o0o
+max_memory 4000 MB (current use 346 MB)
+num. doubly occ = 9  num. singly occ = 1
+<class 'cppgrad.scf_cpp.CPP_ROHF'> does not have attributes  cpp_params centers cpp_params_list atomic_ref_parts cpp_center core_indices basis atomic_ref_energy charges
+Set gradient conv threshold to 1e-05
+init E= -133.037900361794
+  HOMO = -0.0300676606290323  LUMO = 0.216017291929552
+cycle= 1 E= -133.046283878044  delta_E= -0.00838  |g|= 0.0314  |ddm|= 0.624
+  HOMO = -0.0244190490154411  LUMO = 0.217960207931256
+cycle= 2 E= -133.046670903004  delta_E= -0.000387  |g|= 0.00996  |ddm|= 0.121
+  HOMO = -0.0235085075603558  LUMO = 0.218370503522764
+cycle= 3 E= -133.046744088039  delta_E= -7.32e-05  |g|= 0.00462  |ddm|= 0.0447
+  HOMO = -0.0229964134726507  LUMO = 0.218584321164341
+cycle= 4 E= -133.046762973447  delta_E= -1.89e-05  |g|= 0.0024  |ddm|= 0.0183
+  HOMO = -0.0228017014957867  LUMO = 0.218654407827744
+cycle= 5 E= -133.046768754425  delta_E= -5.78e-06  |g|= 0.00135  |ddm|= 0.00901
+  HOMO = -0.0227011804943127  LUMO = 0.218692541389492
+cycle= 6 E= -133.046770752108  delta_E= -2e-06  |g|= 0.000783  |ddm|= 0.00438
+  HOMO = -0.0226663367301516  LUMO = 0.218701499080533
+cycle= 7 E= -133.046771503253  delta_E= -7.51e-07  |g|= 0.000465  |ddm|= 0.00244
+  HOMO = -0.0226466801345719  LUMO = 0.218707592970995
+cycle= 8 E= -133.046771801382  delta_E= -2.98e-07  |g|= 0.000279  |ddm|= 0.00131
+  HOMO = -0.0226415142635789  LUMO = 0.218707430695553
+cycle= 9 E= -133.046771923612  delta_E= -1.22e-07  |g|= 0.000171  |ddm|= 0.000801
+  HOMO = -0.0226380149693022  LUMO = 0.218707923093902
+cycle= 10 E= -133.046771974673  delta_E= -5.11e-08  |g|= 0.000105  |ddm|= 0.000466
+  HOMO = -0.0226377742089035  LUMO = 0.218707083286012
+cycle= 11 E= -133.046771996233  delta_E= -2.16e-08  |g|= 6.54e-05  |ddm|= 0.000303
+  HOMO = -0.0226373394542019  LUMO = 0.218706835147641
+cycle= 12 E= -133.046772005393  delta_E= -9.16e-09  |g|= 4.07e-05  |ddm|= 0.000185
+  HOMO = -0.0226376332764214  LUMO = 0.21870632857488
+cycle= 13 E= -133.0467720093  delta_E= -3.91e-09  |g|= 2.59e-05  |ddm|= 0.000123
+  HOMO = -0.0226376836210749  LUMO = 0.2187061182618
+cycle= 14 E= -133.046772010968  delta_E= -1.67e-09  |g|= 1.63e-05  |ddm|= 7.68e-05
+  HOMO = -0.0226378877441393  LUMO = 0.218705874495304
+cycle= 15 E= -133.046772011683  delta_E= -7.14e-10  |g|= 1.05e-05  |ddm|= 5.12e-05
+  HOMO = -0.0226379634616697  LUMO = 0.218705759708972
+cycle= 16 E= -133.046772011988  delta_E= -3.06e-10  |g|= 6.71e-06  |ddm|= 3.25e-05
+  HOMO = -0.0226380655742415  LUMO = 0.218705650935305
+cycle= 17 E= -133.04677201212  delta_E= -1.31e-10  |g|= 4.35e-06  |ddm|= 2.17e-05
+  HOMO = -0.0226381108202461  LUMO = 0.218705595597129
+cycle= 18 E= -133.046772012176  delta_E= -5.62e-11  |g|= 2.8e-06  |ddm|= 1.39e-05
+  HOMO = -0.122638157020095  LUMO = 0.0187055485057751
+Extra cycle  E= -133.046772012207  delta_E= -3.18e-11  |g|= 1.76e-06  |ddm|= 1.29e-05
+converged SCF energy = -133.046772012207
+{"stage": "cpp_scf", "E": -133.0467720122075, "conv": true, "cycles": 18, "t": 137.8}
+
+
+******** <class 'pyscf.grad.rohf.Gradients'> for <class 'cppgrad.scf_cpp.CPP_ROHF'> ********
+unit = Eh/Bohr
+max_memory 4000 MB (current use 1804 MB)
+--------------- CPP_ROHF gradients ---------------
+         x                y                z
+0 Yb    -0.0000000000    -0.0000000000     0.0024560213
+1 F     0.0000000000     0.0000000000    -0.0024560213
+----------------------------------------------
+{"stage": "grad", "gz": -0.0024855496728118215, "t": 443.9}

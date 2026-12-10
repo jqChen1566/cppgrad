@@ -1,0 +1,336 @@
+{
+ "package": "cppgrad-data",
+ "version": "0.3.1",
+ "created": "2026-12-10",
+ "license": "CC BY 4.0",
+ "citation": "Jianqi Chen, cppgrad 0.3.1 validation and benchmark data, https://github.com/jqChen1566/cppgrad (2026)",
+ "files": [
+  {
+   "path": "data/README.md",
+   "sha256": "cf7f0453413eb344f19f97fa210c53c87422fdb1c4dfedb341238cf05fbbc4cb",
+   "size": 5501,
+   "description": "data package documentation"
+  },
+  {
+   "path": "data/d2_ybf/ybf.log",
+   "sha256": "7df5507fa37d061e1bce8161d64a9edbfceb73af8797ca67e888ba9ee3a6097b",
+   "size": 358,
+   "description": "YbF seed and the 4.40 bohr point"
+  },
+  {
+   "path": "data/d2_ybf/ybf_diag.log",
+   "sha256": "a6b931a21c2865004334ae0f865d5700825e996589a3e7b8230a37e0125e0d16",
+   "size": 3989,
+   "description": "YbF SCF/gradient timing diagnostic at 4.36 bohr"
+  },
+  {
+   "path": "data/d2_ybf/ybf_freq.log",
+   "sha256": "9da884b11167c588235c5b34b8b162d81c57f15a8343524796f676f96ec5e04c",
+   "size": 328,
+   "description": "YbF energy-curvature frequency at 4.414678 bohr"
+  },
+  {
+   "path": "data/d2_ybf/ybf_freq2.log",
+   "sha256": "29fc95e470875cfb2cf8db732d663e02d75111c4a134ff42a663852384bf6e86",
+   "size": 329,
+   "description": "YbF energy-curvature frequency at 4.411009 bohr"
+  },
+  {
+   "path": "data/d2_ybf/ybf_pt436.log",
+   "sha256": "a9271742288e992ebb2fcf88f90963079a3d24ea3f75c24e68d5aca1c1a071dc",
+   "size": 273,
+   "description": "YbF point 4.36 bohr: SCF and analytic CPP gradient"
+  },
+  {
+   "path": "data/d2_ybf/ybf_pt4411.log",
+   "sha256": "810d0e5c2b297a572cb2926add067960f6a21e87a8b4a583e4578da629f862b5",
+   "size": 278,
+   "description": "YbF point 4.411009 bohr: SCF and analytic CPP gradient"
+  },
+  {
+   "path": "data/d2_ybf/ybf_pt4415.log",
+   "sha256": "94419046f6e6ca97b8b373f7c77b1b18735099e0784d2ef27b0ff00c753b61a1",
+   "size": 276,
+   "description": "YbF point 4.414678 bohr: SCF and analytic CPP gradient"
+  },
+  {
+   "path": "data/d3_dft/d3_BaH.log",
+   "sha256": "939046bb69b05d56bce02431ba062e5accc2e628d7932b3909eefab5ac07a2d1",
+   "size": 842,
+   "description": "PBE/B3LYP all-electron vs ECP energies, De, and E_cpp (BaH)"
+  },
+  {
+   "path": "data/d3_dft/d3_CaH.log",
+   "sha256": "cbae56ef5cf9dad791639fabbe04394cfb5c39b9c4b9a192e538be0166a83a73",
+   "size": 755,
+   "description": "PBE/B3LYP all-electron vs ECP energies, De, and E_cpp (CaH)"
+  },
+  {
+   "path": "data/d3_dft/d3_SrH.log",
+   "sha256": "e754080ae1077223b9aa43404a686e8c84afcc87311414756208e85068773c9d",
+   "size": 847,
+   "description": "PBE/B3LYP all-electron vs ECP energies, De, and E_cpp (SrH)"
+  },
+  {
+   "path": "data/m156/cah2_opt.log",
+   "sha256": "71a69d4be10d9f97e3080891fb025a48ef626ce1b1346261e35680b99582c1e3",
+   "size": 10392,
+   "description": "CaH2 geometry optimization (5 iterations, 6 evaluations)"
+  },
+  {
+   "path": "data/m156/m156_summary.json",
+   "sha256": "1687b84b2fefbc231dc05074a15ee59d9a0f4fe394a8c09b672ad91fbf74d2b7",
+   "size": 8853,
+   "description": "Aggregated M156 D1/D2/D3/NVE summary"
+  },
+  {
+   "path": "data/m156/nve_200steps.log",
+   "sha256": "3f3ec84c9f381e7953a6d559706fd6e86f439d76ea0f22f728a21f1b8f0f2551",
+   "size": 37096,
+   "description": "0.1 ps NVE, 200 steps at 0.5 fs (one JSON record per step)"
+  },
+  {
+   "path": "data/m156/timings/bah_medium_cached.json",
+   "sha256": "c5062f5ccec8ccf902498ab4b13b4aa48098e6fb05356e343a96d333abb2c82e",
+   "size": 1153,
+   "description": "M156 timing, BaH (medium basis), kernel=cached"
+  },
+  {
+   "path": "data/m156/timings/bah_medium_eager.json",
+   "sha256": "4fbb0a161b1f129ebdea8ee0277cbd3d1c031f70c0a1f9db8f2a2b4b9751ebc1",
+   "size": 1146,
+   "description": "M156 timing, BaH (medium basis), kernel=eager"
+  },
+  {
+   "path": "data/m156/timings/bah_medium_geom.json",
+   "sha256": "aa06a8f6ccc1bc5e3ce1e31534381440c480269821fd1c68e36e2ec6dede71ca",
+   "size": 1148,
+   "description": "M156 timing, BaH (medium basis), kernel=geom"
+  },
+  {
+   "path": "data/m156/timings/bah_small_cached.json",
+   "sha256": "9830408355aa23e7cf8194deedc3dc049337514ec3a50719ebebfee89fe4e807",
+   "size": 1141,
+   "description": "M156 timing, BaH (small basis), kernel=cached"
+  },
+  {
+   "path": "data/m156/timings/bah_small_eager.json",
+   "sha256": "4303bf40265544ed9d15d9a823f243cc4af4363911baec3216cb760632f2ecb7",
+   "size": 1145,
+   "description": "M156 timing, BaH (small basis), kernel=eager"
+  },
+  {
+   "path": "data/m156/timings/bah_small_geom.json",
+   "sha256": "23b677138eb3da7eb7122e45a54f2d8a5d69b32a94356cef3dbe166b3693e799",
+   "size": 1143,
+   "description": "M156 timing, BaH (small basis), kernel=geom"
+  },
+  {
+   "path": "data/m156/timings/cah_medium_cached.json",
+   "sha256": "f2c80a09aea6599b130ade348d3f074852ac1ad55d119da8c325faabfd4f522a",
+   "size": 1144,
+   "description": "M156 timing, CaH (medium basis), kernel=cached"
+  },
+  {
+   "path": "data/m156/timings/cah_medium_eager.json",
+   "sha256": "51598c42607f9e5e0cd3340f647e2e9e6efa1f075afcaf1ceb8c1079a8b4a7ab",
+   "size": 1157,
+   "description": "M156 timing, CaH (medium basis), kernel=eager"
+  },
+  {
+   "path": "data/m156/timings/cah_medium_geom.json",
+   "sha256": "606adc9dd2d24b72a3fa277fef37c72820a123b47a020919175698cfe07ea35e",
+   "size": 1150,
+   "description": "M156 timing, CaH (medium basis), kernel=geom"
+  },
+  {
+   "path": "data/m156/timings/cah_small_cached.json",
+   "sha256": "d37d8023aef8c27b6af9bd6062d83d63208c2aac932d31916a7e2b8d1d8b987d",
+   "size": 1140,
+   "description": "M156 timing, CaH (small basis), kernel=cached"
+  },
+  {
+   "path": "data/m156/timings/cah_small_eager.json",
+   "sha256": "56ab61340c83f3e1d418797fb4de25ccfca99643fada5f61cebc5c3be0b27819",
+   "size": 1141,
+   "description": "M156 timing, CaH (small basis), kernel=eager"
+  },
+  {
+   "path": "data/m156/timings/cah_small_geom.json",
+   "sha256": "14a1c2b04289f87d0737e939885414bbcbde8166d59efc604cf73206d9e13467",
+   "size": 1140,
+   "description": "M156 timing, CaH (small basis), kernel=geom"
+  },
+  {
+   "path": "data/m156/timings/srh_medium_cached.json",
+   "sha256": "1737d1496174d44f10c56f2878cc3322c7ac77fa6fd2282b9b7db891fd55e5fb",
+   "size": 1155,
+   "description": "M156 timing, SrH (medium basis), kernel=cached"
+  },
+  {
+   "path": "data/m156/timings/srh_medium_eager.json",
+   "sha256": "32300a6cf421e6df1f6fa4ada4f95e29fb1a67d1db669d86135dddaa8df27453",
+   "size": 1145,
+   "description": "M156 timing, SrH (medium basis), kernel=eager"
+  },
+  {
+   "path": "data/m156/timings/srh_medium_geom.json",
+   "sha256": "00b9c3655a1ada59ff1ea9eb923313d947c2406695b499d9a1cf7edf71b25b55",
+   "size": 1143,
+   "description": "M156 timing, SrH (medium basis), kernel=geom"
+  },
+  {
+   "path": "data/m156/timings/srh_small_cached.json",
+   "sha256": "67a684c6be16dc7c69c0cb2bac90e0f7bd24301f39862b87a87d95b32d3285c3",
+   "size": 1140,
+   "description": "M156 timing, SrH (small basis), kernel=cached"
+  },
+  {
+   "path": "data/m156/timings/srh_small_eager.json",
+   "sha256": "3af69e20604158625527f95b12a20a3b280ddbf9cfdeeea8bdf33cf004d98c83",
+   "size": 1138,
+   "description": "M156 timing, SrH (small basis), kernel=eager"
+  },
+  {
+   "path": "data/m156/timings/srh_small_geom.json",
+   "sha256": "5e2569ff7e247ca417e543a5737a305360fdf09bc2c8bd98a8ac0d2cde1af6aa",
+   "size": 1134,
+   "description": "M156 timing, SrH (small basis), kernel=geom"
+  },
+  {
+   "path": "data/m158/m158_b7_eager.log",
+   "sha256": "33969daf9339088b156d4406adc619ffae6d25d27b281cb4c9b8de76e80f9800",
+   "size": 1443,
+   "description": "B7 clean per-process carry scan 4.00-3.80 bohr, eager integrals"
+  },
+  {
+   "path": "data/m158/m158_b7_jit.log",
+   "sha256": "ba995b35f625c74803934befbfd5fe58cf2bad87c2260675138be789adbdac4e",
+   "size": 1431,
+   "description": "B7 clean per-process carry scan 4.00-3.80 bohr, jit integrals"
+  },
+  {
+   "path": "data/m158/m158_g_grad.log",
+   "sha256": "69fcd392c16f3fec995b4c58c88661c70e811ef50d5f85247cfd45fdbdf63a10",
+   "size": 1258,
+   "description": "g-shell (l=4) forward gradient vs five FD steps and five-point radial formula"
+  },
+  {
+   "path": "data/m158/m158_phase_ca.log",
+   "sha256": "f7e30ca56f84ddf47bfea3268294a65265b8f767ec554e2387ae9c929902c964",
+   "size": 253,
+   "description": "M156 t_geo phase split (ao_matrices, fresh SCF, precomputed SCF)"
+  },
+  {
+   "path": "data/m158/m159_hessian_eig_with_cpp.log",
+   "sha256": "ac8ceb9970deda5fa8a3a85ffb6885b56e5460ba4884c080607a3061c2cec91d",
+   "size": 120,
+   "description": "67x67 orbital Hessian eigenvalues at CaH 6s4p2d 3.80, CPP response on"
+  },
+  {
+   "path": "data/m158/m159_hessian_eig_without_cpp.log",
+   "sha256": "0df1ac596fd4c61153e94df31d2e682f81bcc0eab4cc4465b0bfda4aee9b22c5",
+   "size": 126,
+   "description": "67x67 orbital Hessian eigenvalues at CaH 6s4p2d 3.80, CPP response off"
+  },
+  {
+   "path": "data/m158/m159_hvp_fd_with_cpp.log",
+   "sha256": "1a22d677583bf921908d5d2f12a25b1190a3c53abef29f74d65990354db19627",
+   "size": 281,
+   "description": "Hessian-vector product vs rotational FD, CPP response on"
+  },
+  {
+   "path": "data/m158/m159_hvp_fd_without_cpp.log",
+   "sha256": "11c7679575f0fbfb8a62c89ef178efdbe4885e9929d65599de8877ebcf58932c",
+   "size": 287,
+   "description": "Hessian-vector product vs rotational FD, CPP response off"
+  },
+  {
+   "path": "data/m158/m159_regression15.log",
+   "sha256": "59504c00b579937c01a284d90c4b55296014a2f9edfb8801970c240e5429883c",
+   "size": 2218,
+   "description": "C8 15-point production regression with the CPP-aware ROHF Hessian"
+  },
+  {
+   "path": "data/scripts/hessian_eig.py",
+   "sha256": "98f74cf133cc509d60ff02a1273f2d297160f91d033da982528b6517048dc5ec",
+   "size": 1114,
+   "description": "Reproduction script: hessian_eig.py"
+  },
+  {
+   "path": "data/scripts/hvp_fd.py",
+   "sha256": "9fde9a6d4dbba56dd76d468502a014230083bf32a4cb15012fd22f58c88e7894",
+   "size": 1397,
+   "description": "Reproduction script: hvp_fd.py"
+  },
+  {
+   "path": "data/scripts/m156_bench.py",
+   "sha256": "3aa0548751dfa5f7a9b7cc46562fe89b8156216e55d107eb3d5e9e015931990f",
+   "size": 4382,
+   "description": "Reproduction script: m156_bench.py"
+  },
+  {
+   "path": "data/scripts/m156_d3.py",
+   "sha256": "0a5d9bcf22e0c4e1cb7f34b340249d7111cd9ca29729e2e51d9d6665d5906ff6",
+   "size": 3310,
+   "description": "Reproduction script: m156_d3.py"
+  },
+  {
+   "path": "data/scripts/m156_phase.py",
+   "sha256": "db9c9f108754bd74002b3828313d7f07c8538209f0612d57910fef8fbf9df9d3",
+   "size": 2138,
+   "description": "Reproduction script: m156_phase.py"
+  },
+  {
+   "path": "data/scripts/m156_ybf.py",
+   "sha256": "a160bba778c9386b4593e964bcab063ae8883b6454cb59483d6c51ef873c21af",
+   "size": 4291,
+   "description": "Reproduction script: m156_ybf.py"
+  },
+  {
+   "path": "data/scripts/m156_ybf_freq.py",
+   "sha256": "996d429fa2e233b9b87811915ef8e0f3925f7d7eebec76134eb0b3859a361a3a",
+   "size": 1235,
+   "description": "Reproduction script: m156_ybf_freq.py"
+  },
+  {
+   "path": "data/scripts/m156_ybf_point.py",
+   "sha256": "9c68dfdd1b7be5d4918b3a5488e0ef566a81385ba5b27c633e1fa6716c357db9",
+   "size": 1135,
+   "description": "Reproduction script: m156_ybf_point.py"
+  },
+  {
+   "path": "data/scripts/m158_eager_jit_one.py",
+   "sha256": "b03fb03757bd09ed703da90d671ad2c487d33edace142ee6ca54e466b8880a21",
+   "size": 1814,
+   "description": "Reproduction script: m158_eager_jit_one.py"
+  },
+  {
+   "path": "data/scripts/m158_g_grad.py",
+   "sha256": "9a2d487d4699ba9b011910c082c1c3aba1007ae697de20748e43da37b98afc23",
+   "size": 4249,
+   "description": "Reproduction script: m158_g_grad.py"
+  },
+  {
+   "path": "data/scripts/m92_md_new.py",
+   "sha256": "b9b775e680389325528e440e0b8786a3861ea6fd69df328867d0b0e8d970a893",
+   "size": 3068,
+   "description": "Reproduction script: m92_md_new.py"
+  },
+  {
+   "path": "data/scripts/regression15.py",
+   "sha256": "ffb248053ae1acc8714f08ab51145deca1b53ce1d6cc251223997bb281b7c461",
+   "size": 1165,
+   "description": "Reproduction script: regression15.py"
+  }
+ ],
+ "summary": {
+  "n_files": 53,
+  "total_bytes": 127435,
+  "largest_file": {
+   "path": "data/m156/nve_200steps.log",
+   "size": 37096
+  },
+  "files_over_100MB": []
+ }
+}

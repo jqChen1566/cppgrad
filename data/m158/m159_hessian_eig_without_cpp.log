@@ -1,0 +1,3 @@
+SCF converged True E -1.1819887165775067
+dim 67 min eig 7.230638e-02  max eig 3.283068e+01  n_neg 0
+== hessian-nocpp exit=0

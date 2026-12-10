@@ -1,0 +1,2 @@
+An NVIDIA GPU may be present on this machine, but a CUDA-enabled jaxlib is not installed. Falling back to cpu.
+{"R": 4.411009, "h": 0.005, "E0": -133.04684154886607, "Ep": -133.0468406785931, "Em": -133.04684074818007, "k": 0.06683835863441345, "omega_cm": 321.20240358383455, "conv": [true, true, true], "cycles": [18, 18, 18]}
