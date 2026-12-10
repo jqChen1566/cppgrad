@@ -271,6 +271,28 @@ class _CPPMixin:
                 np.dot(field, field) + tr_u2 - ex)
         return energy
 
+    def _cpp_fock_response(self, dm1):
+        """Linear response of the CPP Fock to a spin-density perturbation.
+
+        The CPP Fock is linear in the density, so the response is the
+        density-dependent part of ``_cpp_fock(dm1)``:
+        alpha * [-Tr(dm1 u) u + sum_x u_x dm1_s u_x] per spin block; the
+        density-independent fcore*u - u^2/2 terms are omitted.
+        """
+        dm1 = self._to_cart_dm(self._as_spin_dm(dm1))
+        ptot = dm1[0] + dm1[1]
+        out = np.zeros_like(dm1)
+        for (u, u2, fcore), p in zip(self._cpp_data(),
+                                     self.cpp_params_list):
+            alpha = p["alpha"]
+            tr_u = np.einsum("mn,xnm->x", ptot, u)
+            for s in range(2):
+                mat = -np.einsum("x,xmn->mn", tr_u, u)
+                for x in range(3):
+                    mat = mat + u[x] @ dm1[s] @ u[x]
+                out[s] += alpha * mat
+        return self._from_cart_fock(out)
+
     def cpp_energy(self, dm):
         """CPP energy for a fixed density (no self-consistency)."""
         return self._cpp_energy(dm)
@@ -308,6 +330,22 @@ class CPP_ROHF(_CPPMixin, rohf_mod.ROHF):
         if dm is None:
             dm = self.make_rdm1()
         return np.asarray(vhf) + self._cpp_fock(dm)
+
+    def gen_response(self, mo_coeff=None, mo_occ=None, hermi=0,
+                     max_memory=None, with_nlc=True):
+        """UHF/ROHF response plus the CPP density response.
+
+        PySCF's second-order ROHF solver builds the orbital Hessian from
+        this response; the CPP term supplies the density derivative of the
+        CPP Fock that the base ROHF Hessian lacks.
+        """
+        base = super().gen_response(mo_coeff, mo_occ, hermi=hermi,
+                                    max_memory=max_memory, with_nlc=with_nlc)
+
+        def vind(dm1):
+            return np.asarray(base(dm1)) + self._cpp_fock_response(dm1)
+
+        return vind
 
     def energy_elec(self, dm=None, h1e=None, vhf=None):
         if dm is None:
