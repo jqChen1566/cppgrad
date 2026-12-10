@@ -247,76 +247,41 @@ persistent compilation cache settings, and guidance on closures.
   `test_fd02_zero_model`, FD-03 `test_fd03_total_gradient`, FD-04
   `test_fd04_pulay_diffuse`, FD-06 `test_fd06_translation_rotation`, and FD-07
   `test_fd07_convergence`. FD-05 (parameter gradients) is not applicable
-  because the CPP parameters are not optimized. There is no `test_m4.py`; M4
-  was the YbF/YbO pilot, not a contract test.
+  because the CPP parameters are not optimized.
 
-## Scope
+## Scope and validation status
 
 `cppgrad` provides CPP energies and analytic gradients for the SCF drivers in
 this package. The paper's DFT tables and ROHF-CPP columns were produced with
 these drivers and the 6s4p2d/cc-pVDZ basis; the DLPNO-CCSD(T) column of the SI
 comparison was produced with ORCA and is not part of `cppgrad`.
 
-## Known limitations
+- **Validated production domain**: ROHF, UKS, and ROKS with large-core ECPs and
+  closed-shell ionic cores (groups 1, 2, and 12). Ca, Sr, and Ba parameters are
+  validated; the remaining element parameters are provisional. The
+  hydride-calibrated parameters do not transfer quantitatively to F or O
+  ligands.
+- **Gradients**: analytic nuclear gradients at a converged variational SCF
+  point. There is no coupled-perturbed response for non-variational
+  wavefunctions and no analytic gradient for correlated wavefunctions; the
+  frequencies reported in the paper use finite differences of the analytic
+  gradient.
+- **Integral layer**: Cartesian Gaussian functions through g (l <= 4). F
+  functions are production-validated; g functions are implemented and
+  forward-mode validated but expensive.
+- **Multiple centres**: the Fock, energy, and gradient are sums over centres;
+  all other nuclei enter each centre's core field as point charges.
+- **Convergence**: the Newton fallback is enabled by default. Multi-solution
+  geometries can require branch validation, and the eager AO path is the
+  default for SCF work.
 
-- Multiple CPP centres are supported through `centers=[...]`; the Fock, energy,
-  and gradient are sums over centres. The legacy scalar `cpp_center` remains
-  for one-centre calls. All other nuclei enter each centre's core field as
-  point charges.
-- The Newton fallback is enabled by default (`newton_fallback=True`). The ROHF
-  orbital Hessian now includes the CPP density response: `CPP_ROHF.gen_response`
-  adds alpha * [-Tr(dP u) u + sum_x u_x dP_s u_x], and the response kernel agrees
-  with finite differences of the CPP Fock to 4e-18. At CaH 6s4p2d 3.80 bohr the
-  fallback reaches the production branch, the 67-dimensional orbital Hessian is
-  positive definite, and a 15-point regression reproduces the production
-  energies to 5.8e-15. A finite-difference check of the full Hessian-vector
-  product against a naive rotational FD differs by 2.7e-5; the same difference
-  is present with the CPP response disabled, so it comes from the base
-  ROHF/SOSCF Hessian or the FD gauge, not from the CPP term.
-- The default `ao_matrices` path is eager. `ao_matrices_jit` is opt-in for
-  performance work; in separate processes its integrals and SCF terminal states
-  agree with the eager path to 1e-15 (CaH 6s4p2d, 4.00-3.80 bohr, same
-  occupations and cycles). Calling a jit integral or gradient before an SCF in
-  the same process can still trigger the known pseudo-solution (M83), so keep
-  the eager path for SCF work and validate any new multi-solution geometry
-  against it.
-- Cartesian Gaussian functions with angular momentum up to g (l <= 4). The f
-  functions (l = 3) are fully validated for production. The g functions (l = 4)
-  are implemented and their gradients are validated in forward mode on a 24-AO
-  CaH test: five FD steps (1e-3 to 5e-5 bohr) agree with the analytic gradient
-  at 2.6e-9 to 6.6e-12 Hartree/bohr (the error scales as h^2), and a five-point
-  radial formula agrees to 5e-15. Reverse mode is not used for l >= 3 because
-  its memory is prohibitive. g remains expensive in production (forward-mode
-  compilation and memory); treat it as usable but costly.
-- Cartesian (`cart=True`) and spherical (`cart=False`) Gaussian bases are
-  supported. The CPP integrals are built in the Cartesian basis; for spherical
-  input the density and Fock matrix are transformed with
-  `mol.cart2sph_coeff()` (`P_cart = C P_sph C^T`, `F_sph = C^T F_cart C`).
-  Cartesian d/f/g shells carry extra s-like components, so a Cartesian SCF can
-  be variationally lower than the spherical one; the CPP contribution at a
-  given physical density is identical.
-- The gradient is valid at a converged variational SCF point. There is no
-  coupled-perturbed response solver for non-variational wavefunctions.
-- `cpp_gradient` uses `kernel='geom'` by default. The first call compiles the
-  program; for repeated geometries pass `cache=True` (see above). Without the
-  cache, every call re-traces the derivative graph.
-- The `kernel='eager'` path uses `mode='auto'`: bases with any l >= 3 shell are
-  differentiated in forward mode (`jax.jacfwd`); l <= 2 keeps reverse mode.
-  Explicit `mode='reverse'` is refused for l >= 3 because the first compile of
-  CaH 1f (nao 45) exceeded 30 min and ~125 GB RSS on Linux. Forward mode
-  completed the same case in 1505 s including compilation, with cheap
-  subsequent calls. The default `kernel='geom'` path does not use `mode`.
-- Parameters for elements other than Ca, Sr, and Ba are provisional; their
-  static polarizabilities were taken from the Mitroy-Safronova-Clark
-  compilation and were not independently re-fitted.
-- The `get_veff` overrides in `cppgrad/scf_cpp.py` forward only real arrays and
-  omit the `dm_last`/`vhf_last` sentinels, so the installed PySCF base class
-  applies its own default. The overrides no longer depend on whether that
-  default is `0` or `None`.
+Detailed notes, including validation tolerances and the status of the ROHF
+orbital Hessian, are in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
 ## Citation
 
 If you use this code, please cite the accompanying manuscript (in preparation).
+The release is archived at <https://doi.org/10.5281/zenodo.25045419>.
 
 ## License
 
