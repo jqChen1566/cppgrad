@@ -284,7 +284,9 @@ orbital Hessian, are in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 ## Citation
 
 If you use this code, please cite the accompanying manuscript (in preparation).
-The release is archived at <https://doi.org/10.5281/zenodo.25045419>.
+Version 0.3.2 is available at tag `v0.3.2`; version 0.3.1 is archived at
+<https://doi.org/10.5281/zenodo.25045419> (concept DOI
+<https://doi.org/10.5281/zenodo.25045418>).
 
 ## License
 

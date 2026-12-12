@@ -1,14 +1,21 @@
 # Data and code availability
 
-Package: `cppgrad` 0.3.1.
+Package: `cppgrad` 0.3.2.
 
 ## Version and source
 
-- Release version: 0.3.1 (tag `v0.3.1`, commit `46914d6`). The validation and
+- Release version: 0.3.2 (tag `v0.3.2`, commit `a66293b`). The validation and
   benchmark data are at commit `51db918` (tag `v0.3.1-data`, CC BY 4.0).
 - Repository: <https://github.com/jqChen1566/cppgrad>.
-- Archived release: <https://doi.org/10.5281/zenodo.25045419> (code MIT,
-  data CC BY 4.0).
+- Archived release: <https://doi.org/10.5281/zenodo.25045419> (version 0.3.1;
+  code MIT, data CC BY 4.0). The 0.3.2 archive is pending.
+- Version 0.3.2 fixes a process-state-dependent JK path: PySCF switches from
+  the incore to the incremental path when the process RSS rises above
+  `max_memory*0.95`, and a preceding JAX compilation could trigger that switch
+  and double count the CPP Fock. The ERI path is now frozen at construction and
+  the incremental baseline is stripped of the previous CPP contribution. The
+  converged values are unchanged; `tests/test_m182_jit_before_scf.py` covers
+  clean, jit-before-scf, gradient-before-scf, and forced incremental paths.
 - Version 0.3.1 adds the CPP-aware ROHF orbital Hessian response, the batched
   analytic integral kernel, the explicit `dm_last`/`vhf_last` sentinel
   handling, and the Cartesian-to-spherical transformation. The 0.3.1 defaults
