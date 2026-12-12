@@ -105,20 +105,22 @@ def _normalize_last(value, default):
 
 
 def _last_kwargs(dm_last, vhf_last):
-    """Forward only real previous arrays to the base ``get_veff``.
+    """Forward only a complete pair of real previous arrays.
 
-    Omitting the argument lets the base class apply its own "no previous
+    Omitting the arguments lets the base class apply its own "no previous
     density" default, so the override does not depend on the sentinel value
-    (0 on PySCF <=2.13, None on >=2.14, or any future convention).  The
-    historical 0 sentinel is dropped explicitly; a real density matrix is
-    always an array.
+    (0 on PySCF <=2.13, None on >=2.14, or any future convention).  A
+    ``dm_last`` without a matching ``vhf_last`` is not a usable incremental
+    baseline: PySCF's incremental branch would assert, and the full branch
+    ignores the pair.  Both are therefore forwarded together or not at all.
     """
-    out = {}
-    if dm_last is not None and not (np.isscalar(dm_last) and dm_last == 0):
-        out["dm_last"] = dm_last
-    if vhf_last is not None and not (np.isscalar(vhf_last) and vhf_last == 0):
-        out["vhf_last"] = vhf_last
-    return out
+    has_dm = dm_last is not None and not (
+        np.isscalar(dm_last) and dm_last == 0)
+    has_vhf = vhf_last is not None and not (
+        np.isscalar(vhf_last) and vhf_last == 0)
+    if has_dm and has_vhf:
+        return {"dm_last": dm_last, "vhf_last": vhf_last}
+    return {}
 
 
 def _tagged_add(vhf, extra):
@@ -136,6 +138,13 @@ def _tagged_add(vhf, extra):
     if tags:
         return lib.tag_array(out, **tags)
     return out
+
+
+class _NeverMemEnough:
+    """Picklable predicate that freezes PySCF's direct JK path."""
+
+    def __call__(self):
+        return False
 
 
 class _CPPMixin:
@@ -170,6 +179,7 @@ class _CPPMixin:
         self.charges = (list(charges) if charges is not None
                         else [float(self.cpp_params["core_charge"])])
         self.basis = extract_basis(mol)
+        self._fix_eri_path(mol)
         self.atomic_ref_energy = 0.0
         self.atomic_ref_parts = []
         self._cache_key = None
@@ -177,6 +187,55 @@ class _CPPMixin:
         self._u = None
         self._u2 = None
         self._fcore = None
+
+    def _fix_eri_path(self, mol):
+        """Freeze PySCF's incore/direct ERI choice against process memory.
+
+        PySCF's ``UHF.get_veff``/``RHF.get_jk`` choose between a full incore
+        build and an incremental direct build from ``_is_mem_enough()``,
+        which reads the current process RSS.  Any earlier allocation that
+        raises the RSS (a JAX compilation, for example) therefore changes the
+        SCF map.  The choice is made here once, from the basis size and
+        ``max_memory``, and frozen for the lifetime of the object.
+        """
+        nao = int(mol.nao_nr())
+        # PySCF's own estimate: 8-fold packed ERIs, nbf**4/1e6 MB.
+        eri_mb = nao ** 4 / 1.0e6
+        self._eri = None
+        if eri_mb < 0.95 * float(self.max_memory):
+            try:
+                self._eri = mol.intor("int2e", aosym="s8")
+            except (MemoryError, RuntimeError):
+                self._eri = None
+        if self._eri is None:
+            # Never let a later RSS drop switch this object to the incore
+            # path: the SCF must not depend on process history.
+            self._is_mem_enough = _NeverMemEnough()
+
+    def _incremental_baseline(self, dm_last, vhf_last):
+        """Strip the previous CPP Fock from the incremental baseline.
+
+        ``vhf_last`` is the full effective potential returned by this
+        override, so it already contains ``F_cpp(dm_last)``.  PySCF's
+        incremental build adds ``vhf_last`` to the J/K increment of
+        ``dm - dm_last``; adding ``F_cpp(dm)`` on top would count the CPP
+        twice.  Passing ``vhf_last - F_cpp(dm_last)`` restores the base
+        baseline.  PySCF tags (``ecoul``/``exc``/``vj``/``vk``) are kept.
+        """
+        if dm_last is None or vhf_last is None:
+            return vhf_last
+        cpp_last = np.asarray(self._cpp_fock(dm_last))
+        base = np.asarray(vhf_last)
+        if base.ndim == 2 and cpp_last.ndim == 3:
+            cpp_last = cpp_last[0] + cpp_last[1]
+        base = base - cpp_last
+        tags = {}
+        for name in ("ecoul", "exc", "vj", "vk"):
+            if hasattr(vhf_last, name):
+                tags[name] = getattr(vhf_last, name)
+        if tags:
+            return lib.tag_array(base, **tags)
+        return base
 
     def _set_cpp_data(self, u, u2=None, fcore=None, key=None):
         """Attach precomputed CPP integrals for the current geometry.
@@ -325,8 +384,13 @@ class CPP_ROHF(_CPPMixin, rohf_mod.ROHF):
     def get_veff(self, mol=None, dm=None, dm_last=None, vhf_last=None, hermi=1):
         # Forward only real previous arrays; the base class applies its own
         # "no previous density" default (0 on PySCF <=2.13, None on >=2.14).
-        vhf = super().get_veff(mol, dm, hermi=hermi,
-                               **_last_kwargs(dm_last, vhf_last))
+        # The baseline is stripped of the previous CPP Fock so the incremental
+        # base build and the full base build give the same total potential.
+        kwargs = _last_kwargs(dm_last, vhf_last)
+        if "vhf_last" in kwargs:
+            kwargs["vhf_last"] = self._incremental_baseline(
+                kwargs.get("dm_last"), kwargs["vhf_last"])
+        vhf = super().get_veff(mol, dm, hermi=hermi, **kwargs)
         if dm is None:
             dm = self.make_rdm1()
         return np.asarray(vhf) + self._cpp_fock(dm)
@@ -372,9 +436,13 @@ class _CPPKS(_CPPMixin):
 
     def get_veff(self, mol=None, dm=None, dm_last=None, vhf_last=None, hermi=1):
         # See CPP_ROHF.get_veff: omit the sentinel so the base class uses its
-        # own "no previous density" default.
-        vhf = super().get_veff(mol, dm, hermi=hermi,
-                               **_last_kwargs(dm_last, vhf_last))
+        # own "no previous density" default, and strip the previous CPP Fock
+        # from the incremental baseline.
+        kwargs = _last_kwargs(dm_last, vhf_last)
+        if "vhf_last" in kwargs:
+            kwargs["vhf_last"] = self._incremental_baseline(
+                kwargs.get("dm_last"), kwargs["vhf_last"])
+        vhf = super().get_veff(mol, dm, hermi=hermi, **kwargs)
         if dm is None:
             dm = self.make_rdm1()
         return _tagged_add(vhf, self._cpp_fock(dm))
@@ -419,11 +487,25 @@ def _alpha0_density(mf, mol, cpp_params, cpp_center, core_indices, charges,
     else:
         guess_params = dict(cpp_params)
         guess_params["alpha"] = 0.0
-    guess = CPP_ROHF(mol, guess_params, cpp_center, core_indices, charges,
-                    centers=centers)
+    # Do not allocate a second ERI array for the short-lived seed object.
+    saved_max_memory = getattr(mol, "max_memory", None)
+    if saved_max_memory is not None:
+        mol.max_memory = 1.0e-6
+    try:
+        guess = CPP_ROHF(mol, guess_params, cpp_center, core_indices, charges,
+                         centers=centers)
+    finally:
+        if saved_max_memory is not None:
+            mol.max_memory = saved_max_memory
     guess._data = mf._data
     guess._u, guess._u2, guess._fcore = mf._data[0]
     guess._cache_key = mf._cache_key
+    # Reuse the frozen ERI path so the seed and the main SCF use the same
+    # base Fock construction regardless of process memory.
+    guess._eri = mf._eri
+    guess.max_memory = mf.max_memory
+    if "_is_mem_enough" in mf.__dict__:
+        guess._is_mem_enough = mf._is_mem_enough
     guess.conv_tol = conv_tol
     guess.max_cycle = max_cycle
     guess.verbose = verbose

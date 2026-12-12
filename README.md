@@ -273,7 +273,10 @@ comparison was produced with ORCA and is not part of `cppgrad`.
   all other nuclei enter each centre's core field as point charges.
 - **Convergence**: the Newton fallback is enabled by default. Multi-solution
   geometries can require branch validation, and the eager AO path is the
-  default for SCF work.
+  default for SCF work. The SCF terminal state does not depend on earlier JAX
+  calls in the same process: the ERI path is frozen at construction and the
+  incremental Fock baseline is stripped of the previous CPP contribution
+  (M182; see `tests/test_m182_jit_before_scf.py`).
 
 Detailed notes, including validation tolerances and the status of the ROHF
 orbital Hessian, are in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
