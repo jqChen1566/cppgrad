@@ -276,6 +276,9 @@ comparison was produced with ORCA and is not part of `cppgrad`.
   drivers and let `total_gradient` read it from the SCF object. The CPP is
   then evaluated with the valence density `P - D_c`; see
   `cppgrad.projected.core_density` and `tests/test_m185_projected.py`.
+  `cppgrad.frozen.FrozenCoreCPP_ROHF` additionally holds the core orbitals
+  fixed during the SCF: the Fock is block-diagonalized in the core/valence
+  basis and only the valence orbitals are optimized.
 - **Convergence**: the Newton fallback is enabled by default. Multi-solution
   geometries can require branch validation, and the eager AO path is the
   default for SCF work. The SCF terminal state does not depend on earlier JAX
