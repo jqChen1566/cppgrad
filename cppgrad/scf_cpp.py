@@ -156,7 +156,7 @@ class _CPPMixin:
     """
 
     def _init_cpp(self, mol, cpp_params, cpp_center, core_indices, charges,
-                  centers=None):
+                  centers=None, core_dm=None):
         if isinstance(cpp_params, (list, tuple)):
             params_list = [dict(p) for p in cpp_params]
         else:
@@ -179,6 +179,13 @@ class _CPPMixin:
         self.charges = (list(charges) if charges is not None
                         else [float(self.cpp_params["core_charge"])])
         self.basis = extract_basis(mol)
+        if core_dm is None:
+            self.core_dm = None
+        else:
+            core_dm = np.asarray(core_dm, dtype=float)
+            if core_dm.shape != (mol.nao_nr(), mol.nao_nr()):
+                raise ValueError("core_dm must be a (nao, nao) matrix")
+            self.core_dm = core_dm
         self._fix_eri_path(mol)
         self.atomic_ref_energy = 0.0
         self.atomic_ref_parts = []
@@ -298,6 +305,8 @@ class _CPPMixin:
 
     def _cpp_fock(self, dm):
         dm = self._to_cart_dm(self._as_spin_dm(dm))
+        if self.core_dm is not None:
+            dm = np.asarray(dm) - 0.5 * self.core_dm
         ptot = dm[0] + dm[1]
         out = np.zeros_like(dm)
         for (u, u2, fcore), p in zip(self._cpp_data(),
@@ -314,6 +323,8 @@ class _CPPMixin:
 
     def _cpp_energy(self, dm):
         dm = self._to_cart_dm(self._as_spin_dm(dm))
+        if self.core_dm is not None:
+            dm = np.asarray(dm) - 0.5 * self.core_dm
         ptot = dm[0] + dm[1]
         energy = 0.0
         for (u, u2, fcore), p in zip(self._cpp_data(),
@@ -363,10 +374,10 @@ class _CPPMixin:
 
 class CPP_ROHF(_CPPMixin, rohf_mod.ROHF):
     def __init__(self, mol, cpp_params, cpp_center=0, core_indices=None,
-                 charges=None, centers=None):
+                 charges=None, centers=None, core_dm=None):
         super().__init__(mol)
         self._init_cpp(mol, cpp_params, cpp_center, core_indices, charges,
-                       centers=centers)
+                       centers=centers, core_dm=core_dm)
 
     def get_fock(self, h1e=None, s1e=None, vhf=None, dm=None, cycle=-1, diis=None,
                  diis_start_cycle=None, level_shift_factor=None, damp_factor=None,
@@ -461,24 +472,24 @@ class CPP_UKS(_CPPKS, uks_mod.UKS):
     """Unrestricted Kohn-Sham with an additional CPP Fock contribution."""
 
     def __init__(self, mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
-                 xc="PBE", centers=None):
+                 xc="PBE", centers=None, core_dm=None):
         uks_mod.UKS.__init__(self, mol, xc=xc)
         self._init_cpp(mol, cpp_params, cpp_center, core_indices, charges,
-                       centers=centers)
+                       centers=centers, core_dm=core_dm)
 
 
 class CPP_ROKS(_CPPKS, roks_mod.ROKS):
     """Restricted open-shell Kohn-Sham with a CPP Fock contribution."""
 
     def __init__(self, mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
-                 xc="PBE", centers=None):
+                 xc="PBE", centers=None, core_dm=None):
         roks_mod.ROKS.__init__(self, mol, xc=xc)
         self._init_cpp(mol, cpp_params, cpp_center, core_indices, charges,
-                       centers=centers)
+                       centers=centers, core_dm=core_dm)
 
 
 def _alpha0_density(mf, mol, cpp_params, cpp_center, core_indices, charges,
-                    conv_tol, max_cycle, verbose, centers=None):
+                    conv_tol, max_cycle, verbose, centers=None, core_dm=None):
     mf._cpp_data()
     if isinstance(cpp_params, (list, tuple)):
         guess_params = [dict(p) for p in cpp_params]
@@ -493,7 +504,7 @@ def _alpha0_density(mf, mol, cpp_params, cpp_center, core_indices, charges,
         mol.max_memory = 1.0e-6
     try:
         guess = CPP_ROHF(mol, guess_params, cpp_center, core_indices, charges,
-                         centers=centers)
+                         centers=centers, core_dm=core_dm)
     finally:
         if saved_max_memory is not None:
             mol.max_memory = saved_max_memory
@@ -515,9 +526,10 @@ def _alpha0_density(mf, mol, cpp_params, cpp_center, core_indices, charges,
 
 def run_cpp_rohf(mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
                  conv_tol=1.0e-10, max_cycle=200, dm0=None, verbose=0, cpp_data=None,
-                 atomic_reference=False, centers=None, newton_fallback=True):
+                 atomic_reference=False, centers=None, newton_fallback=True,
+                 core_dm=None):
     mf = CPP_ROHF(mol, cpp_params, cpp_center, core_indices, charges,
-                  centers=centers)
+                  centers=centers, core_dm=core_dm)
     if atomic_reference:
         if isinstance(cpp_params, (list, tuple)):
             raise ValueError(
@@ -531,7 +543,7 @@ def run_cpp_rohf(mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
     if dm0 is None:
         dm0 = _alpha0_density(
             mf, mol, cpp_params, cpp_center, core_indices, charges,
-            conv_tol, max_cycle, verbose, centers=centers,
+            conv_tol, max_cycle, verbose, centers=centers, core_dm=core_dm,
         )
     mf.conv_tol = conv_tol
     mf.max_cycle = max_cycle
@@ -555,7 +567,7 @@ def run_cpp_rohf(mol, cpp_params, cpp_center=0, core_indices=None, charges=None,
         return newton
     dm_guess = _alpha0_density(
         mf, mol, cpp_params, cpp_center, core_indices, charges,
-        conv_tol, max_cycle, verbose, centers=centers,
+        conv_tol, max_cycle, verbose, centers=centers, core_dm=core_dm,
     )
     for shift in [0.2, 0.5, 1.0]:
         mf.diis = False
@@ -638,10 +650,11 @@ def _plain_dft_density(mol, xc, restricted, conv_tol, max_cycle, verbose, dm0=No
 
 
 def _run_cpp_dft(mol, cpp_params, xc, restricted, cpp_center, core_indices, charges,
-                 conv_tol, max_cycle, dm0, verbose, cpp_data, centers=None):
+                 conv_tol, max_cycle, dm0, verbose, cpp_data, centers=None,
+                 core_dm=None):
     cls = CPP_ROKS if restricted else CPP_UKS
     mf = cls(mol, cpp_params, cpp_center, core_indices, charges, xc=xc,
-             centers=centers)
+             centers=centers, core_dm=core_dm)
     if cpp_data is not None:
         mf._set_cpp_data(*cpp_data)
     if dm0 is None:
@@ -669,17 +682,19 @@ def _run_cpp_dft(mol, cpp_params, xc, restricted, cpp_center, core_indices, char
 
 def run_cpp_uks(mol, cpp_params, xc="PBE", cpp_center=0, core_indices=None, charges=None,
                 conv_tol=1.0e-10, max_cycle=200, dm0=None, verbose=0, cpp_data=None,
-                centers=None):
+                centers=None, core_dm=None):
     return _run_cpp_dft(
         mol, cpp_params, xc, False, cpp_center, core_indices, charges,
         conv_tol, max_cycle, dm0, verbose, cpp_data, centers=centers,
+        core_dm=core_dm,
     )
 
 
 def run_cpp_roks(mol, cpp_params, xc="PBE", cpp_center=0, core_indices=None, charges=None,
                  conv_tol=1.0e-10, max_cycle=200, dm0=None, verbose=0, cpp_data=None,
-                 centers=None):
+                 centers=None, core_dm=None):
     return _run_cpp_dft(
         mol, cpp_params, xc, True, cpp_center, core_indices, charges,
         conv_tol, max_cycle, dm0, verbose, cpp_data, centers=centers,
+        core_dm=core_dm,
     )

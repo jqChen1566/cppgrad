@@ -1,14 +1,20 @@
 # Data and code availability
 
-Package: `cppgrad` 0.3.2.
+Package: `cppgrad` 0.3.3.
 
 ## Version and source
 
-- Release version: 0.3.2 (tag `v0.3.2`, commit `a66293b`). The validation and
-  benchmark data are at commit `51db918` (tag `v0.3.1-data`, CC BY 4.0).
+- Release version: 0.3.3 (tag `v0.3.3`). The validation and benchmark data are
+  at commit `51db918` (tag `v0.3.1-data`, CC BY 4.0).
 - Repository: <https://github.com/jqChen1566/cppgrad>.
-- Archived release: <https://doi.org/10.5281/zenodo.25045419> (version 0.3.1;
-  code MIT, data CC BY 4.0). The 0.3.2 archive is pending.
+- Archived releases: 0.3.2 at <https://doi.org/10.5281/zenodo.25148190>;
+  0.3.1 at <https://doi.org/10.5281/zenodo.25045419> (code MIT, data
+  CC BY 4.0). The 0.3.3 archive is pending.
+- Version 0.3.3 adds the core-density projected CPP: the SCF drivers and
+  `total_gradient` accept a frozen core density `core_dm`, and the CPP is
+  evaluated with the valence density `P - D_c` (see `cppgrad/projected.py` and
+  `tests/test_m185_projected.py`). The unprojected path is unchanged when
+  `core_dm` is omitted.
 - Version 0.3.2 fixes a process-state-dependent JK path: PySCF switches from
   the incore to the incremental path when the process RSS rises above
   `max_memory*0.95`, and a preceding JAX compilation could trigger that switch

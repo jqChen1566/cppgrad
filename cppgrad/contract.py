@@ -16,7 +16,7 @@ def _params_per_center(params, ncenters):
 
 
 def total_gradient(mf, params, cpp_center=0, core_indices=None, charges=None,
-                   centers=None, cache=False):
+                   centers=None, cache=False, core_dm=None):
     dm = (mf._as_spin_dm(mf.make_rdm1())
           if hasattr(mf, "_as_spin_dm") else np.asarray(mf.make_rdm1()))
     geom = mf.mol.atom_coords(unit="Bohr")
@@ -26,6 +26,8 @@ def total_gradient(mf, params, cpp_center=0, core_indices=None, charges=None,
         core_indices = getattr(mf, "core_indices", (0, 1))
     if charges is None:
         charges = getattr(mf, "charges", (2.0, 1.0))
+    if core_dm is None:
+        core_dm = getattr(mf, "core_dm", None)
     plist = _params_per_center(params, len(centers))
     grad_hf = np.asarray(mf.Gradients().grad())
     grad_cpp = np.zeros_like(np.asarray(geom))
@@ -34,7 +36,7 @@ def total_gradient(mf, params, cpp_center=0, core_indices=None, charges=None,
             geom, dm[0], dm[1], mf.basis, center,
             p["alpha"], p["lam"], p["n_e"],
             list(core_indices), list(charges),
-            p.get("delta_c"), p.get("n_c"), cache=cache,
+            p.get("delta_c"), p.get("n_c"), cache=cache, core_dm=core_dm,
         ))
     return grad_hf + grad_cpp
 

@@ -1222,7 +1222,8 @@ def core_field(geometry, cpp_center, core_indices, charges, delta_c=None, n_c=No
 
 
 def cpp_terms(geometry, dm_alpha, dm_beta, basis, cpp_center, alpha, lam, n,
-              core_indices, charges, delta_c=None, n_c=None, kernel="eager"):
+              core_indices, charges, delta_c=None, n_c=None, kernel="eager",
+              core_dm=None):
     if getattr(basis, "spherical", False):
         c2s = jnp.asarray(basis.cart2sph)
         dm_alpha = c2s @ dm_alpha @ c2s.T
@@ -1233,6 +1234,13 @@ def cpp_terms(geometry, dm_alpha, dm_beta, basis, cpp_center, alpha, lam, n,
         u, u2 = _ao_matrices_geom(geometry, basis, cpp_center, alpha, lam, n)
     else:
         raise ValueError("kernel must be 'eager' or 'geom', got %r" % (kernel,))
+    if core_dm is not None:
+        # Frozen density of the explicitly represented core orbitals,
+        # supplied in the same (Cartesian) AO basis as u.  The core is
+        # closed shell, so half of it is removed from each spin block.
+        core_dm = jnp.asarray(core_dm)
+        dm_alpha = dm_alpha - 0.5 * core_dm
+        dm_beta = dm_beta - 0.5 * core_dm
     total_dm = dm_alpha + dm_beta
     fcore = core_field(geometry, cpp_center, core_indices, charges, delta_c, n_c)
     tr_u = jnp.einsum("mn,xnm->x", total_dm, u)
@@ -1256,10 +1264,11 @@ def cpp_terms(geometry, dm_alpha, dm_beta, basis, cpp_center, alpha, lam, n,
 
 
 def cpp_energy(geometry, dm_alpha, dm_beta, basis, cpp_center, alpha, lam, n,
-               core_indices, charges, delta_c=None, n_c=None, kernel="eager"):
+               core_indices, charges, delta_c=None, n_c=None, kernel="eager",
+               core_dm=None):
     return cpp_terms(
         geometry, dm_alpha, dm_beta, basis, cpp_center, alpha, lam, n,
-        core_indices, charges, delta_c, n_c, kernel=kernel,
+        core_indices, charges, delta_c, n_c, kernel=kernel, core_dm=core_dm,
     )["energy"]
 
 
@@ -1270,7 +1279,7 @@ def max_angular_momentum(basis):
 
 def cpp_energy_param_grad(geometry, dm_alpha, dm_beta, basis, cpp_center,
                           alpha, lam, n, core_indices, charges,
-                          delta_c=None, n_c=None):
+                          delta_c=None, n_c=None, core_dm=None):
     """Fixed-density parameter derivatives of the CPP energy.
 
     Returns ``(dE/dalpha, dE/dlam, dE/drho)`` with ``rho = 1/sqrt(lam)``.
@@ -1281,14 +1290,14 @@ def cpp_energy_param_grad(geometry, dm_alpha, dm_beta, basis, cpp_center,
     """
     e0 = cpp_energy(
         geometry, dm_alpha, dm_beta, basis, cpp_center, alpha, lam, n,
-        core_indices, charges, delta_c, n_c,
+        core_indices, charges, delta_c, n_c, core_dm=core_dm,
     )
     dalpha = float(e0) / float(alpha)
 
     def e_lam(l):
         return cpp_energy(
             geometry, dm_alpha, dm_beta, basis, cpp_center, alpha, l, n,
-            core_indices, charges, delta_c, n_c,
+            core_indices, charges, delta_c, n_c, core_dm=core_dm,
         )
 
     dlam = float(jax.grad(e_lam)(jnp.asarray(lam)))
@@ -1340,7 +1349,7 @@ def resolve_gradient_mode(basis, mode="auto", kernel="eager"):
 
 def cpp_gradient(geometry, dm_alpha, dm_beta, basis, cpp_center, alpha, lam, n,
                  core_indices, charges, delta_c=None, n_c=None, *, mode="auto",
-                 kernel="geom", cache=False):
+                 kernel="geom", cache=False, core_dm=None):
     """Geometry gradient of the CPP energy.
 
     ``kernel='geom'`` is the release default.  It replaces the reverse rule
@@ -1369,11 +1378,12 @@ def cpp_gradient(geometry, dm_alpha, dm_beta, basis, cpp_center, alpha, lam, n,
             raise ValueError("cache=True requires kernel='geom'")
         return cpp_gradient_cached(
             geometry, dm_alpha, dm_beta, basis, cpp_center, alpha, lam, n,
-            core_indices, charges, delta_c, n_c,
+            core_indices, charges, delta_c, n_c, core_dm=core_dm,
         )
     fun = lambda g: cpp_energy(
         g, dm_alpha, dm_beta, basis, cpp_center, alpha, lam, n,
         core_indices, charges, delta_c, n_c, kernel=kernel,
+        core_dm=core_dm,
     )
     if resolved == "forward":
         return jax.jacfwd(fun)(geometry)
@@ -1398,7 +1408,7 @@ def _grad_program_key(basis, cpp_center, alpha, lam, n, core_indices, charges,
 
 def cpp_gradient_cached(geometry, dm_alpha, dm_beta, basis, cpp_center,
                         alpha, lam, n, core_indices, charges, delta_c=None,
-                        n_c=None):
+                        n_c=None, core_dm=None):
     """Geometry gradient executed from a cached traced program.
 
     The gradient is traced once per basis and parameter set with the
@@ -1411,21 +1421,24 @@ def cpp_gradient_cached(geometry, dm_alpha, dm_beta, basis, cpp_center,
     key = _grad_program_key(
         basis, cpp_center, alpha, lam, n, core_indices, charges, delta_c, n_c,
     )
+    core = (np.zeros_like(np.asarray(dm_alpha)) if core_dm is None
+            else np.asarray(core_dm))
     closed = _GRAD_PROGRAM_CACHE.get(key)
     if closed is None:
-        def program(geom, dm_a, dm_b):
+        def program(geom, dm_a, dm_b, dm_c):
             def energy(g):
                 return cpp_energy(
                     g, dm_a, dm_b, basis, cpp_center, alpha, lam, n,
                     core_indices, charges, delta_c, n_c, kernel="geom",
+                    core_dm=dm_c,
                 )
 
             return jax.grad(energy)(geom)
 
-        closed = jax.make_jaxpr(program)(geometry, dm_alpha, dm_beta)
+        closed = jax.make_jaxpr(program)(geometry, dm_alpha, dm_beta, core)
         _GRAD_PROGRAM_CACHE[key] = closed
     result = jax.core.eval_jaxpr(
-        closed.jaxpr, closed.consts, geometry, dm_alpha, dm_beta,
+        closed.jaxpr, closed.consts, geometry, dm_alpha, dm_beta, core,
     )
     if isinstance(result, (list, tuple)):
         result = result[0]

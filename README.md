@@ -271,6 +271,11 @@ comparison was produced with ORCA and is not part of `cppgrad`.
   forward-mode validated but expensive.
 - **Multiple centres**: the Fock, energy, and gradient are sums over centres;
   all other nuclei enter each centre's core field as point charges.
+- **Projected cores**: when the ECP leaves core electrons explicitly
+  represented, pass the frozen core density as `core_dm=` to the CPP SCF
+  drivers and let `total_gradient` read it from the SCF object. The CPP is
+  then evaluated with the valence density `P - D_c`; see
+  `cppgrad.projected.core_density` and `tests/test_m185_projected.py`.
 - **Convergence**: the Newton fallback is enabled by default. Multi-solution
   geometries can require branch validation, and the eager AO path is the
   default for SCF work. The SCF terminal state does not depend on earlier JAX
