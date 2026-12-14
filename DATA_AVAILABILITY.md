@@ -1,10 +1,10 @@
 # Data and code availability
 
-Package: `cppgrad` 0.3.5.
+Package: `cppgrad` 0.3.6.
 
 ## Version and source
 
-- Release version: 0.3.5 (tag `v0.3.5`). The validation and benchmark data are
+- Release version: 0.3.6 (tag `v0.3.6`). The validation and benchmark data are
   at commit `51db918` (tag `v0.3.1-data`, CC BY 4.0).
 - Repository: <https://github.com/jqChen1566/cppgrad>.
 - Archived releases: 0.3.5 at <https://doi.org/10.5281/zenodo.25192885>;
@@ -13,6 +13,12 @@ Package: `cppgrad` 0.3.5.
   0.3.2 at <https://doi.org/10.5281/zenodo.25148190>;
   0.3.1 at <https://doi.org/10.5281/zenodo.25045419> (code MIT, data
   CC BY 4.0).
+- Version 0.3.6 adds `cppgrad.rohf_hessian`, the total ROHF+CPP stretch Hessian
+  including the CPP density response through the `S`-metric orbital
+  parameterization and the analytic orbital Hessian; see
+  `tests/test_m162_rohf_hessian_ad.py` and the drivers under `scripts/`. The
+  non-stretch blocks of the full `6 x 6` Hessian remain limited by skeleton
+  finite-difference noise.
 - Version 0.3.5 adds `cppgrad.chunked_grad`, the shell-pair chunked gradient
   path used for the 19-atom timing in the manuscript. The derivative of the
   CPP energy with respect to each block is analytic; block geometry derivatives
@@ -65,6 +71,7 @@ The derived data are described in `data/README.md`.
 | YbF 4f-in-core scan (Table S27) | `data/d2_ybf/` | `cppgrad/scf.py`, `cppgrad/contract.py` |
 | g-shell, eigen, jit, CPP-Hessian checks | `data/m158/` | `tests/test_m1.py`, `tests/test_s10_3p80.py` |
 | 13 element parameter files | Li ... Hg | `params/*.json`, `cppgrad/params.py` |
+| Total ROHF+CPP stretch Hessian (Section S2.6) | CaH/SrH/BaH 6s4p2d frequencies | `cppgrad/rohf_hessian.py`, `scripts/full_hessian_6s4p2d.py` |
 
 Notes:
 

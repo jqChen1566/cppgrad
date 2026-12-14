@@ -5,6 +5,7 @@ recursive-include cppgrad *.py
 recursive-include params *.json
 recursive-include tests *.py
 include scripts/run_m2.py
+recursive-include scripts *.py
 include docs/INSTALL_AND_PERFORMANCE.md
 include bench/jax_compile_timing.py
 exclude core_server_backup.py

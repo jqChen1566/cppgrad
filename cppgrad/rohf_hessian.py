@@ -15,8 +15,12 @@ obtained by automatic differentiation.  At the converged SCF point the
 gradient vanishes and the Hessian is the exact ROHF orbital Hessian,
 including the CPP density response (through the CPP energy functional).
 
-The nuclear Hessian and frequencies require the geometric derivatives of
-the AO integrals and the CPHF solve; they are not part of this module yet.
+The nuclear Hessian uses the S-metric parameterization
+``C(X;R) = S(R)^(-1/2) S0^(1/2) C0 exp(X)`` and the analytic orbital Hessian,
+``H = S - M^T H_XX^-1 M``, with S and M from central differences of the
+functional.  The bond-stretch curvature is validated against production
+finite-difference frequencies; the non-stretch blocks of the full 6 x 6
+Hessian remain limited by skeleton finite-difference noise.
 """
 import numpy as np
 import jax

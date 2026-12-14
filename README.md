@@ -47,6 +47,11 @@ are sums over the same per-centre objects.
   count. The energy derivative with respect to each block is analytic; the
   block geometry derivatives are central differences of the compiled kernels,
   with no global differentiation graph.
+- A total ROHF+CPP stretch Hessian including the CPP density response
+  (`cppgrad.rohf_hessian`), through the `S`-metric orbital parameterization
+  with the analytic orbital Hessian; validated against the production stretch
+  frequencies of CaH, SrH, and BaH. The non-stretch blocks of the full
+  `6 x 6` Hessian remain limited by skeleton finite-difference noise.
 - CPP parameter files for Li, Be, Na, Mg, K, Ca, Zn, Rb, Sr, Cd, Cs, Ba, and
   Hg. The Ca, Sr, and Ba files are the ones validated in the accompanying
   manuscript; the other files are provisional.
@@ -297,7 +302,7 @@ orbital Hessian, are in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 ## Citation
 
 If you use this code, please cite the accompanying manuscript (in preparation).
-Version 0.3.5 is available at tag `v0.3.5`; version 0.3.1 is archived at
+Version 0.3.6 is available at tag `v0.3.6`; version 0.3.1 is archived at
 <https://doi.org/10.5281/zenodo.25045419> (concept DOI
 <https://doi.org/10.5281/zenodo.25045418>).
 
