@@ -42,6 +42,11 @@ are sums over the same per-centre objects.
 - Analytic gradients: PySCF base gradient plus the CPP skeleton derivative;
   the density-response (Pulay) contribution is exposed separately for
   decomposition and validation.
+- A shell-pair chunked integral and gradient path (`cppgrad.chunked`,
+  `cppgrad.chunked_grad`) that bounds XLA compilation and memory at large AO
+  count. The energy derivative with respect to each block is analytic; the
+  block geometry derivatives are central differences of the compiled kernels,
+  with no global differentiation graph.
 - CPP parameter files for Li, Be, Na, Mg, K, Ca, Zn, Rb, Sr, Cd, Cs, Ba, and
   Hg. The Ca, Sr, and Ba files are the ones validated in the accompanying
   manuscript; the other files are provisional.
@@ -292,7 +297,7 @@ orbital Hessian, are in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 ## Citation
 
 If you use this code, please cite the accompanying manuscript (in preparation).
-Version 0.3.2 is available at tag `v0.3.2`; version 0.3.1 is archived at
+Version 0.3.5 is available at tag `v0.3.5`; version 0.3.1 is archived at
 <https://doi.org/10.5281/zenodo.25045419> (concept DOI
 <https://doi.org/10.5281/zenodo.25045418>).
 

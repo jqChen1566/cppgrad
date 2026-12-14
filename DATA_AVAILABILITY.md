@@ -1,16 +1,22 @@
 # Data and code availability
 
-Package: `cppgrad` 0.3.4.
+Package: `cppgrad` 0.3.5.
 
 ## Version and source
 
-- Release version: 0.3.4 (tag `v0.3.4`). The validation and benchmark data are
+- Release version: 0.3.5 (tag `v0.3.5`). The validation and benchmark data are
   at commit `51db918` (tag `v0.3.1-data`, CC BY 4.0).
 - Repository: <https://github.com/jqChen1566/cppgrad>.
-- Archived releases: 0.3.3 at <https://doi.org/10.5281/zenodo.25150854>;
+- Archived releases: 0.3.4 at <https://doi.org/10.5281/zenodo.25157130>;
+  0.3.3 at <https://doi.org/10.5281/zenodo.25150854>;
   0.3.2 at <https://doi.org/10.5281/zenodo.25148190>;
   0.3.1 at <https://doi.org/10.5281/zenodo.25045419> (code MIT, data
-  CC BY 4.0). The 0.3.4 archive is pending.
+  CC BY 4.0).
+- Version 0.3.5 adds `cppgrad.chunked_grad`, the shell-pair chunked gradient
+  path used for the 19-atom timing in the manuscript. The derivative of the
+  CPP energy with respect to each block is analytic; block geometry derivatives
+  are central differences of the compiled kernels. `tests/test_m189_chunked_grad.py`
+  checks the CaH gradient against central differences of the energy.
 - Version 0.3.4 adds `cppgrad.frozen.FrozenCoreCPP_ROHF`, which holds the explicitly represented core orbitals fixed during the CPP SCF (block-diagonal Fock in the core/valence basis, valence-only optimization).
 - Version 0.3.3 adds the core-density projected CPP: the SCF drivers and
   `total_gradient` accept a frozen core density `core_dm`, and the CPP is

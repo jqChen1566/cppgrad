@@ -10,3 +10,4 @@ include bench/jax_compile_timing.py
 exclude core_server_backup.py
 exclude cppgrad/core_prejet_backup.py
 prune _local_backup
+recursive-include data/m189 *.json *.py *.md
