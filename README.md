@@ -299,6 +299,10 @@ comparison was produced with ORCA and is not part of `cppgrad`.
 Detailed notes, including validation tolerances and the status of the ROHF
 orbital Hessian, are in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
+## Manuscript figure sources
+
+The figure scripts, data snapshots, and vector outputs of the manuscript are in `examples/manuscript_figures/`; each `make_*.py` runs without arguments.
+
 ## Citation
 
 If you use this code, please cite the accompanying manuscript (in preparation).

@@ -1,0 +1,379 @@
+[
+  {
+    "file": "TOC_cjq21_1.pdf",
+    "page_cm": [
+      8.25,
+      4.45
+    ],
+    "requested_print_width_cm": 8.25,
+    "scale": 1.0,
+    "text_spans": 20,
+    "min_font_size_src_pt": 9.0,
+    "smallest_span": {
+      "text": "μ",
+      "font": "Arial-ItalicMT"
+    },
+    "min_font_size_print_pt": 9.0,
+    "fonts": [
+      "Arial-BoldMT",
+      "Arial-ItalicMT",
+      "ArialMT"
+    ],
+    "disallowed_fonts": [],
+    "raster_images": [],
+    "min_raster_dpi": null,
+    "text_overlaps": [],
+    "text_outside_page": [],
+    "checks": {
+      "width_ok": true,
+      "font_family_ok": true,
+      "text_vector_ok": true,
+      "min_size_at_print_ok": true,
+      "raster_dpi_ok": true,
+      "no_text_overlap": true,
+      "no_text_outside_page": true,
+      "toc_height_ok": true
+    },
+    "pass": true,
+    "tex": "main.tex",
+    "path": "figures/TOC_cjq21_1"
+  },
+  {
+    "file": "fig10_induction_fluctuation.pdf",
+    "page_cm": [
+      17.78,
+      12.446
+    ],
+    "requested_print_width_cm": 16.51,
+    "scale": 0.9286,
+    "text_spans": 88,
+    "min_font_size_src_pt": 9.0,
+    "smallest_span": {
+      "text": "4",
+      "font": "ArialMT"
+    },
+    "min_font_size_print_pt": 8.36,
+    "fonts": [
+      "Arial-ItalicMT",
+      "ArialMT"
+    ],
+    "disallowed_fonts": [],
+    "raster_images": [],
+    "min_raster_dpi": null,
+    "text_overlaps": [],
+    "text_outside_page": [],
+    "checks": {
+      "width_ok": true,
+      "font_family_ok": true,
+      "text_vector_ok": true,
+      "min_size_at_print_ok": true,
+      "raster_dpi_ok": true,
+      "no_text_overlap": true,
+      "no_text_outside_page": true
+    },
+    "pass": true,
+    "tex": "main.tex",
+    "path": "figures/fig10_induction_fluctuation.pdf"
+  },
+  {
+    "file": "fig7_scf_landscape_m191d.pdf",
+    "page_cm": [
+      17.78,
+      7.747
+    ],
+    "requested_print_width_cm": 16.51,
+    "scale": 0.9286,
+    "text_spans": 63,
+    "min_font_size_src_pt": 9.0,
+    "smallest_span": {
+      "text": "min",
+      "font": "ArialMT"
+    },
+    "min_font_size_print_pt": 8.36,
+    "fonts": [
+      "Arial-BoldMT",
+      "Arial-ItalicMT",
+      "ArialMT"
+    ],
+    "disallowed_fonts": [],
+    "raster_images": [],
+    "min_raster_dpi": null,
+    "text_overlaps": [],
+    "text_outside_page": [],
+    "checks": {
+      "width_ok": true,
+      "font_family_ok": true,
+      "text_vector_ok": true,
+      "min_size_at_print_ok": true,
+      "raster_dpi_ok": true,
+      "no_text_overlap": true,
+      "no_text_outside_page": true
+    },
+    "pass": true,
+    "tex": "main.tex",
+    "path": "figures/fig7_scf_landscape_m191d.pdf"
+  },
+  {
+    "file": "fig_grad_scaling.pdf",
+    "page_cm": [
+      8.25,
+      6.655
+    ],
+    "requested_print_width_cm": 8.25,
+    "scale": 1.0,
+    "text_spans": 33,
+    "min_font_size_src_pt": 8.55,
+    "smallest_span": {
+      "text": "−3",
+      "font": "ArialMT"
+    },
+    "min_font_size_print_pt": 8.55,
+    "fonts": [
+      "Arial-ItalicMT",
+      "ArialMT"
+    ],
+    "disallowed_fonts": [],
+    "raster_images": [],
+    "min_raster_dpi": null,
+    "text_overlaps": [],
+    "text_outside_page": [],
+    "checks": {
+      "width_ok": true,
+      "font_family_ok": true,
+      "text_vector_ok": true,
+      "min_size_at_print_ok": true,
+      "raster_dpi_ok": true,
+      "no_text_overlap": true,
+      "no_text_outside_page": true
+    },
+    "pass": true,
+    "tex": "main.tex",
+    "path": "figures/fig_grad_scaling.pdf"
+  },
+  {
+    "file": "fig_m191_scaling_nao.pdf",
+    "page_cm": [
+      8.25,
+      8.687
+    ],
+    "requested_print_width_cm": 8.25,
+    "scale": 1.0,
+    "text_spans": 45,
+    "min_font_size_src_pt": 8.55,
+    "smallest_span": {
+      "text": "1",
+      "font": "ArialMT"
+    },
+    "min_font_size_print_pt": 8.55,
+    "fonts": [
+      "Arial-BoldMT",
+      "Arial-ItalicMT",
+      "ArialMT"
+    ],
+    "disallowed_fonts": [],
+    "raster_images": [],
+    "min_raster_dpi": null,
+    "text_overlaps": [],
+    "text_outside_page": [],
+    "checks": {
+      "width_ok": true,
+      "font_family_ok": true,
+      "text_vector_ok": true,
+      "min_size_at_print_ok": true,
+      "raster_dpi_ok": true,
+      "no_text_overlap": true,
+      "no_text_outside_page": true
+    },
+    "pass": true,
+    "tex": "main.tex",
+    "path": "figures/fig_m191_scaling_nao.pdf"
+  },
+  {
+    "file": "fig_m191_scaling_ncpp.pdf",
+    "page_cm": [
+      8.25,
+      7.671
+    ],
+    "requested_print_width_cm": 8.25,
+    "scale": 1.0,
+    "text_spans": 36,
+    "min_font_size_src_pt": 8.55,
+    "smallest_span": {
+      "text": "+",
+      "font": "ArialMT"
+    },
+    "min_font_size_print_pt": 8.55,
+    "fonts": [
+      "Arial-ItalicMT",
+      "ArialMT"
+    ],
+    "disallowed_fonts": [],
+    "raster_images": [],
+    "min_raster_dpi": null,
+    "text_overlaps": [],
+    "text_outside_page": [],
+    "checks": {
+      "width_ok": true,
+      "font_family_ok": true,
+      "text_vector_ok": true,
+      "min_size_at_print_ok": true,
+      "raster_dpi_ok": true,
+      "no_text_overlap": true,
+      "no_text_outside_page": true
+    },
+    "pass": true,
+    "tex": "main.tex",
+    "path": "figures/fig_m191_scaling_ncpp.pdf"
+  },
+  {
+    "file": "fig2_cpp_effect.pdf",
+    "page_cm": [
+      17.78,
+      6.985
+    ],
+    "requested_print_width_cm": 16.51,
+    "scale": 0.9286,
+    "text_spans": 31,
+    "min_font_size_src_pt": 9.0,
+    "smallest_span": {
+      "text": "e",
+      "font": "Arial-ItalicMT"
+    },
+    "min_font_size_print_pt": 8.36,
+    "fonts": [
+      "Arial-BoldMT",
+      "Arial-ItalicMT",
+      "ArialMT"
+    ],
+    "disallowed_fonts": [],
+    "raster_images": [],
+    "min_raster_dpi": null,
+    "text_overlaps": [],
+    "text_outside_page": [],
+    "checks": {
+      "width_ok": true,
+      "font_family_ok": true,
+      "text_vector_ok": true,
+      "min_size_at_print_ok": true,
+      "raster_dpi_ok": true,
+      "no_text_overlap": true,
+      "no_text_outside_page": true
+    },
+    "pass": true,
+    "tex": "main.tex",
+    "path": "figures/fig2_cpp_effect.pdf"
+  },
+  {
+    "file": "fig3_basis_convergence.pdf",
+    "page_cm": [
+      17.78,
+      7.239
+    ],
+    "requested_print_width_cm": 16.51,
+    "scale": 0.9286,
+    "text_spans": 40,
+    "min_font_size_src_pt": 9.0,
+    "smallest_span": {
+      "text": "e",
+      "font": "Arial-ItalicMT"
+    },
+    "min_font_size_print_pt": 8.36,
+    "fonts": [
+      "Arial-BoldMT",
+      "Arial-ItalicMT",
+      "ArialMT"
+    ],
+    "disallowed_fonts": [],
+    "raster_images": [],
+    "min_raster_dpi": null,
+    "text_overlaps": [],
+    "text_outside_page": [],
+    "checks": {
+      "width_ok": true,
+      "font_family_ok": true,
+      "text_vector_ok": true,
+      "min_size_at_print_ok": true,
+      "raster_dpi_ok": true,
+      "no_text_overlap": true,
+      "no_text_outside_page": true
+    },
+    "pass": true,
+    "tex": "main.tex",
+    "path": "figures/fig3_basis_convergence.pdf"
+  },
+  {
+    "file": "fig6_combined_benchmark.pdf",
+    "page_cm": [
+      17.78,
+      7.747
+    ],
+    "requested_print_width_cm": 16.51,
+    "scale": 0.9286,
+    "text_spans": 64,
+    "min_font_size_src_pt": 9.0,
+    "smallest_span": {
+      "text": "e",
+      "font": "Arial-ItalicMT"
+    },
+    "min_font_size_print_pt": 8.36,
+    "fonts": [
+      "Arial-BoldMT",
+      "Arial-ItalicMT",
+      "ArialMT"
+    ],
+    "disallowed_fonts": [],
+    "raster_images": [],
+    "min_raster_dpi": null,
+    "text_overlaps": [],
+    "text_outside_page": [],
+    "checks": {
+      "width_ok": true,
+      "font_family_ok": true,
+      "text_vector_ok": true,
+      "min_size_at_print_ok": true,
+      "raster_dpi_ok": true,
+      "no_text_overlap": true,
+      "no_text_outside_page": true
+    },
+    "pass": true,
+    "tex": "main.tex",
+    "path": "figures/fig6_combined_benchmark.pdf"
+  },
+  {
+    "file": "m191_opt_convergence.pdf",
+    "page_cm": [
+      17.78,
+      6.909
+    ],
+    "requested_print_width_cm": 16.4,
+    "scale": 0.9224,
+    "text_spans": 40,
+    "min_font_size_src_pt": 9.0,
+    "smallest_span": {
+      "text": "last",
+      "font": "ArialMT"
+    },
+    "min_font_size_print_pt": 8.3,
+    "fonts": [
+      "Arial-ItalicMT",
+      "ArialMT"
+    ],
+    "disallowed_fonts": [],
+    "raster_images": [],
+    "min_raster_dpi": null,
+    "text_overlaps": [],
+    "text_outside_page": [],
+    "checks": {
+      "width_ok": true,
+      "font_family_ok": true,
+      "text_vector_ok": true,
+      "min_size_at_print_ok": true,
+      "raster_dpi_ok": true,
+      "no_text_overlap": true,
+      "no_text_outside_page": true
+    },
+    "pass": true,
+    "tex": "SI.tex",
+    "path": "../acs/figures/m191_opt_convergence.pdf"
+  }
+]
