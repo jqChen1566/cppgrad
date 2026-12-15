@@ -84,7 +84,7 @@ def main():
             label="scan (cold/warm)")
     ax.plot(prod_r, [(e - emin) * H2MH for e in prod_e], "s", color="black",
             markersize=4.3, markerfacecolor="none", markeredgewidth=1.0,
-            linestyle="none", label="scan points (S10/S13)")
+            linestyle="none", label="five-point fit window")
     ax.set_xlabel(r"$R$ (bohr)")
     ax.set_ylabel(r"$E-E_{\min}$ (mHa)")
     ax.set_xlim(3.3, 4.3)
