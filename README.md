@@ -299,6 +299,16 @@ comparison was produced with ORCA and is not part of `cppgrad`.
 Detailed notes, including validation tolerances and the status of the ROHF
 orbital Hessian, are in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
 
+## Minimal reproducibility example
+
+`examples/minimal_repro.py` reproduces the CaH 6s4p2d/cc-pVDZ total energy at
+R = 4.00 bohr (Table S10 of the Supporting Information) and prints the analytic
+CPP gradient. Run it from the repository root:
+
+```bash
+python examples/minimal_repro.py
+```
+
 ## Manuscript figure sources
 
 The figure scripts, data snapshots, and vector outputs of the manuscript are in `examples/manuscript_figures/`; each `make_*.py` runs without arguments.
