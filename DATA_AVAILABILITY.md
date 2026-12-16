@@ -1,19 +1,24 @@
 # Data and code availability
 
-Package: `cppgrad` 0.3.6.
+Package: `cppgrad` 0.3.7.
 
 ## Version and source
 
-- Release version: 0.3.6 (tag `v0.3.6`). The validation and benchmark data are
+- Release version: 0.3.7 (tag `v0.3.7`). The validation and benchmark data are
   at commit `51db918` (tag `v0.3.1-data`, CC BY 4.0).
 - Repository: <https://github.com/jqChen1566/cppgrad>.
-- Archived releases: 0.3.6 at <https://doi.org/10.5281/zenodo.25202845>;
+- Archived releases: 0.3.7 at <https://doi.org/10.5281/zenodo.25292625>;
+  0.3.6 at <https://doi.org/10.5281/zenodo.25202845>;
   0.3.5 at <https://doi.org/10.5281/zenodo.25192885>;
   0.3.4 at <https://doi.org/10.5281/zenodo.25157130>;
   0.3.3 at <https://doi.org/10.5281/zenodo.25150854>;
   0.3.2 at <https://doi.org/10.5281/zenodo.25148190>;
   0.3.1 at <https://doi.org/10.5281/zenodo.25045419> (code MIT, data
   CC BY 4.0).
+- Version 0.3.7 adds `examples/minimal_repro.py`, the recalculation-round
+  derived data in `data/recalc_20261216/`, the synchronized manuscript figure
+  snapshots in `examples/manuscript_figures/`, and the updated
+  `DATA_AVAILABILITY.md` map; existing numerical results are unchanged.
 - Version 0.3.6 adds `cppgrad.rohf_hessian`, the total ROHF+CPP stretch Hessian
   including the CPP density response through the `S`-metric orbital
   parameterization and the analytic orbital Hessian; see

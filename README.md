@@ -318,7 +318,8 @@ The final recalculation-round derived data (19-atom optimization, 0.5 ps NVE, CP
 ## Citation
 
 If you use this code, please cite the accompanying manuscript (in preparation).
-Version 0.3.6 is available at tag `v0.3.6`; version 0.3.1 is archived at
+Version 0.3.7 is available at tag `v0.3.7` and archived at
+<https://doi.org/10.5281/zenodo.25292625>; version 0.3.1 is archived at
 <https://doi.org/10.5281/zenodo.25045419> (concept DOI
 <https://doi.org/10.5281/zenodo.25045418>).
 
