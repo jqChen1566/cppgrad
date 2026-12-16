@@ -1,0 +1,116 @@
+{
+  "element": "Ba",
+  "method": "secant root on analytic CPP-ROHF gradient (dE/dR = grad_H_z)",
+  "package": {
+    "root": "<cppgrad release 0.3.6 checkout>",
+    "pyscf": "2.12.1",
+    "jax": "0.10.0",
+    "numpy": "2.3.5"
+  },
+  "basis": "metal 6s4p2d; H cc-pVDZ; ECP stuttgart_dz; cart=True",
+  "params": {
+    "element": "Ba",
+    "core_size": 54,
+    "core_charge": 2.0,
+    "alpha": 10.17,
+    "rho": 2.06,
+    "lam": 0.2356489772834386,
+    "n_e": 1.0,
+    "delta_c": null,
+    "n_c": null,
+    "source": {
+      "doi": "10.1063/1.453653",
+      "table": "Table II",
+      "note": "Ba alpha=10.17 a.u., rho=2.06 a.u.; Eq. (5) uses n=1, F=1-exp(-r^2/rho^2); core term has no cutoff"
+    }
+  },
+  "scf_tol": 1e-10,
+  "root": {
+    "converged": true,
+    "iterations": 2,
+    "function_calls": 3,
+    "flag": "converged",
+    "Re_bohr": 4.287120496837686,
+    "Re_angstrom": 2.26864646732165,
+    "gradient_at_root_Ha_bohr": 2.721378856568313e-07
+  },
+  "frequency": {
+    "step_bohr": 0.005,
+    "g_plus": 0.0002381873444039246,
+    "g_minus": -0.00023847411627750392,
+    "k_Ha_bohr2": 0.04766614606814285,
+    "omega_cm": 1121.9666129055738
+  },
+  "history": [
+    {
+      "R_bohr": 4.27711,
+      "E_Ha": -1.0879166153862398,
+      "dE_dR_Ha_bohr": -0.0004786910376246411,
+      "cycles": 31,
+      "time_s": 173.905,
+      "nao": 35
+    },
+    {
+      "R_bohr": 4.29711,
+      "E_Ha": -1.0879166324374276,
+      "dE_dR_Ha_bohr": 0.0004733617634607168,
+      "cycles": 16,
+      "time_s": 54.994,
+      "nao": 35
+    },
+    {
+      "R_bohr": 4.287165976665977,
+      "E_Ha": -1.087919001810052,
+      "dE_dR_Ha_bohr": 2.174795771713034e-06,
+      "cycles": 13,
+      "time_s": 54.875,
+      "nao": 35
+    },
+    {
+      "R_bohr": 4.287120496837686,
+      "E_Ha": -1.0879190019127472,
+      "dE_dR_Ha_bohr": 2.721378856568313e-07,
+      "cycles": 2,
+      "time_s": 53.643,
+      "nao": 35
+    },
+    {
+      "R_bohr": 4.292120496837686,
+      "E_Ha": -1.0879184057455202,
+      "dE_dR_Ha_bohr": 0.0002381873444039246,
+      "cycles": 11,
+      "time_s": 53.534,
+      "nao": 35
+    },
+    {
+      "R_bohr": 4.2821204968376865,
+      "E_Ha": -1.0879184090599137,
+      "dE_dR_Ha_bohr": -0.00023847411627750392,
+      "cycles": 13,
+      "time_s": 53.694,
+      "nao": 35
+    }
+  ],
+  "comparison": {
+    "production_five_point_Re_bohr": 4.28711,
+    "production_five_point_omega_cm": 1120.72,
+    "delta_Re_vs_five_point_bohr": 1.0496837686169158e-05,
+    "delta_omega_vs_five_point_cm": 1.2466129055737838,
+    "experiment_Re_bohr": 4.2177,
+    "experiment_omega_cm": 1168.43,
+    "delta_Re_vs_experiment_angstrom": 0.03673574489606751,
+    "delta_omega_vs_experiment_cm": -46.46338709442625
+  },
+  "timing": {
+    "total_s": 444.7,
+    "n_evaluations": 6,
+    "sum_eval_s": 444.6
+  },
+  "env": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false",
+    "JAX_PLATFORMS": "cpu"
+  }
+}

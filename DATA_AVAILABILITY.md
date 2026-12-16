@@ -60,14 +60,22 @@ covers PySCF 2.12/2.13 (`0`) and 2.14+ (`None`).
 
 ## Tables, data, and scripts
 
-The derived data are described in `data/README.md`.
+The derived data are described in `data/README.md`. The final
+recalculation-round snapshot is described in
+`data/recalc_20261216/README.md`.
 
 | Paper item | Data | Producing code |
 |---|---|---|
-| ROHF-CPP 6s4p2d $R_e$, $\omega_e$ (Table 4; scans in SI Tables S9--S13) | CaH, SrH, BaH scans | `cppgrad/scf.py`; data in `data/m156/` |
-| Timing benchmark (Table 3; per-system data in SI Table S16) | `data/m156/timings/`, `data/m156/m156_summary.json` | `bench/jax_compile_timing.py` |
-| CaH$_2$ optimization (SI Table S30) and 300 K NVE (SI Section S8.4) | `data/m156/cah2_opt.log`, `data/m156/nve_200steps.log` (earlier 0.1 ps pilot record) | `cppgrad/scf.py`, `cppgrad/core.py` |
+| ROHF-CPP 6s4p2d $R_e$, $\omega_e$ (Table 4; scans in SI Tables S9--S12; gradient-root SI Table S13) | CaH, SrH, BaH scans in `data/m156/`; gradient-root runs in `data/recalc_20261216/results/opt_{Ca,Sr,Ba}.json` | `cppgrad/scf.py`, `cppgrad/contract.py` |
+| Timing benchmark (Table 3; per-system data in SI Table S16; analytic-vs-finite-difference case studies in Figure 4) | `data/m156/timings/`, `data/m156/m156_summary.json`; Figure 4 records in `examples/manuscript_figures/data/timing_case_studies.json` | `bench/jax_compile_timing.py`; `examples/manuscript_figures/make_fig_timing_case_studies.py` |
+| CaH$_2$ optimization (SI Table S30) and 0.1 ps NVE pilot record | `data/m156/cah2_opt.log`, `data/m156/nve_200steps.log` | `cppgrad/scf.py`, `cppgrad/core.py` |
+| 19-atom gradient-driven optimization (main Section 5.1; SI Section S6.3; Figure S1) | `data/recalc_20261216/results/opt19_geo_run1/` (`summary.json`, `history.json`, `start.xyz`, `final.xyz`, `final_coords_bohr.txt`), `data/recalc_20261216/results/opt19_history_run4.json`, `data/recalc_20261216/results/opt19_state_run4.json`; merged figure history in `examples/manuscript_figures/data/m191_opt_history_full.json` | `cppgrad.chunked_grad`, `cppgrad.scf_cpp` |
+| 300 K NVE trajectory, 0.5 ps (main Section 6.4; SI Section S8.4) | `data/recalc_20261216/results/nve_run3/` (`summary_analyzed.json`, `nve_timeseries.csv`, `trajectory.xyz`, `nve_log.jsonl`, `stopped_at_step.txt`) | `cppgrad/scf_cpp.py`, `cppgrad/core.py` |
 | DFT+CPP scans (SI Tables S24--S25) | `data/d3_dft/` | `cppgrad/scf_cpp.py` |
+| Self-consistent CPP-DFT alpha scans (SI Section S8.1; Table S25) | `data/recalc_20261216/results/dft_alpha_summary.json`, `dft_alpha_summary.csv`, `alpha_scan_results.json`, `cao_rohf_ref.json`, `locate_results.json`, `locate2_results.json` | `cppgrad/scf_cpp.py` |
+| Identifiability analysis of the CaF/CaO force-residual surface (SI Section S8.3; Figure S2) | `data/recalc_20261216/results/identifiability_map.json`, `identifiability_profile.csv`, `ridge_path.csv`, `grid_Ca.json`; snapshots also in `examples/manuscript_figures/data/` | `cppgrad/scf.py`, `cppgrad/scf_cpp.py`; post-analysis driver in archived work record |
+| Collapse diagnostic (main Section 6.2) | `data/recalc_20261216/results/collapse_diagnostic.json`, `collapse_curves.csv` | post-analysis of existing `examples/manuscript_figures/data/` curves (no new SCF) |
+| Reconstructed Fuentealba 7s5p2d gradient-root checks (SI Section S7; Table S34 comparison) | `data/recalc_20261216/results/fuente_7s5p2d_{Ca,Sr,Ba}.json` | `cppgrad/scf.py`, `cppgrad/contract.py` |
 | DLPNO-CCSD(T) and matched-ECP CCSD(T) (SI Tables S20--S23) | DLPNO column | ORCA 6.1.1, not `cppgrad` |
 | YbF 4f-in-core scan (Table 5; SI Table S32) | `data/d2_ybf/` | `cppgrad/scf.py`, `cppgrad/contract.py` |
 | g-shell, eigen, jit, CPP-Hessian checks | `data/m158/` | `tests/test_m1.py`, `tests/test_s10_3p80.py` |

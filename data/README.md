@@ -8,7 +8,10 @@ performance, and application results: timing records for six production
 systems, the CaH2 optimization and 0.1 ps NVE runs, the YbF/ECP60MDF point
 and frequency records, the PBE/B3LYP all-electron vs ECP energies, and the
 g-shell / eigen/jit / CPP-Hessian checks. Raw work directories and large
-intermediate files are not included.
+intermediate files are not included. The final recalculation-round snapshot
+(2026-12-16) is in `recalc_20261216/`: 19-atom optimization, 0.5 ps NVE,
+CPP-DFT alpha scans, identifiability, collapse diagnostic, and gradient-root
+checks; see `recalc_20261216/README.md`.
 
 ## Provenance
 

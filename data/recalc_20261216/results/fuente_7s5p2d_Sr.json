@@ -1,0 +1,75 @@
+{
+  "element": "Sr",
+  "basis": "Fuentealba 1987 7s5p2d (reconstructed; Sr/Ba scaled 0.853/0.693); H cc-pVDZ; stuttgart_dz ECP",
+  "scf_tol": 1e-10,
+  "root": {
+    "Re_bohr": 4.071109210906774,
+    "Re_angstrom": 2.1543382175091597,
+    "gradient_at_root": 2.0463398861785692e-07,
+    "converged": true,
+    "iterations": 2,
+    "function_calls": 3
+  },
+  "frequency": {
+    "step_bohr": 0.005,
+    "k_Ha_bohr2": 0.05278968028963934,
+    "omega_cm": 1183.164569709713
+  },
+  "comparison": {
+    "existing_SI_7s5p2d_Re": 4.0711,
+    "existing_SI_7s5p2d_omega": 1182.28,
+    "delta_Re_vs_existing_bohr": 9.210906773304828e-06,
+    "delta_omega_vs_existing_cm": 0.8845697097131051
+  },
+  "history": [
+    {
+      "R_bohr": 4.061100000000001,
+      "E_Ha": -1.1339361844595488,
+      "dE_dR": -0.0005308012288064738,
+      "cycles": 24,
+      "time_s": 184.282,
+      "nao": 39
+    },
+    {
+      "R_bohr": 4.0811,
+      "E_Ha": -1.1339362086848985,
+      "dE_dR": 0.0005240237740442698,
+      "cycles": 13,
+      "time_s": 65.834,
+      "nao": 39
+    },
+    {
+      "R_bohr": 4.071164251935097,
+      "E_Ha": -1.133938832061176,
+      "dE_dR": 2.918895978991712e-06,
+      "cycles": 11,
+      "time_s": 65.346,
+      "nao": 39
+    },
+    {
+      "R_bohr": 4.071109210906774,
+      "E_Ha": -1.1339388321753419,
+      "dE_dR": 2.0463398861785692e-07,
+      "cycles": 2,
+      "time_s": 64.796,
+      "nao": 39
+    },
+    {
+      "R_bohr": 4.076109210906774,
+      "E_Ha": -1.133938172734014,
+      "dE_dR": 0.0002635204305301798,
+      "cycles": 9,
+      "time_s": 65.521,
+      "nao": 39
+    },
+    {
+      "R_bohr": 4.066109210906774,
+      "E_Ha": -1.1339381738171592,
+      "dE_dR": -0.0002643763723662136,
+      "cycles": 11,
+      "time_s": 65.118,
+      "nao": 39
+    }
+  ],
+  "timing_s": 510.9
+}

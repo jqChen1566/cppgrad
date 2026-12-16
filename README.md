@@ -313,6 +313,8 @@ python examples/minimal_repro.py
 
 The figure scripts, data snapshots, and vector outputs of the manuscript are in `examples/manuscript_figures/`; each `make_*.py` runs without arguments.
 
+The final recalculation-round derived data (19-atom optimization, 0.5 ps NVE, CPP-DFT alpha scans, identifiability, collapse diagnostic, and gradient-root checks) are in `data/recalc_20261216/`; the complete table-to-data and script map is in `DATA_AVAILABILITY.md`.
+
 ## Citation
 
 If you use this code, please cite the accompanying manuscript (in preparation).

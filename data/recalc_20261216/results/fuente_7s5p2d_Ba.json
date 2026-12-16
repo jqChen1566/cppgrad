@@ -1,0 +1,76 @@
+{
+  "element": "Ba",
+  "basis": "Fuentealba 1987 7s5p2d (reconstructed; Sr/Ba scaled 0.853/0.693); H cc-pVDZ; stuttgart_dz ECP",
+  "scf_tol": 1e-10,
+  "root": {
+    "Re_bohr": 4.287412974282573,
+    "Re_angstrom": 2.268801239720187,
+    "gradient_at_root": 2.72162456443209e-07,
+    "converged": true,
+    "iterations": 2,
+    "function_calls": 3
+  },
+  "frequency": {
+    "step_bohr": 0.005,
+    "k_Ha_bohr2": 0.0477060159134941,
+    "omega_cm": 1122.4357433986975
+  },
+  "comparison": {
+    "existing_SI_7s5p2d_Re": 4.2874,
+    "existing_SI_7s5p2d_omega": 1121.19,
+    "delta_Re_vs_existing_bohr": 1.2974282572741913e-05,
+    "delta_omega_vs_existing_cm": 1.2457433986974138
+  },
+  "history": [
+    {
+      "R_bohr": 4.2774,
+      "E_Ha": -1.0880905046072475,
+      "dE_dR": -0.00047921876372575625,
+      "cycles": 31,
+      "time_s": 189.716,
+      "nao": 39
+    },
+    {
+      "R_bohr": 4.2974,
+      "E_Ha": -1.0880905240692373,
+      "dE_dR": 0.00047363639626397426,
+      "cycles": 16,
+      "time_s": 68.105,
+      "nao": 39
+    },
+    {
+      "R_bohr": 4.287458585687481,
+      "E_Ha": -1.0880928942335006,
+      "dE_dR": 2.1829518837002126e-06,
+      "cycles": 13,
+      "time_s": 66.72,
+      "nao": 39
+    },
+    {
+      "R_bohr": 4.287412974282573,
+      "E_Ha": -1.0880928943368136,
+      "dE_dR": 2.72162456443209e-07,
+      "cycles": 2,
+      "time_s": 66.182,
+      "nao": 39
+    },
+    {
+      "R_bohr": 4.2924129742825725,
+      "E_Ha": -1.0880922976729865,
+      "dE_dR": 0.0002383849142972242,
+      "cycles": 11,
+      "time_s": 66.721,
+      "nao": 39
+    },
+    {
+      "R_bohr": 4.282412974282573,
+      "E_Ha": -1.088092300985135,
+      "dE_dR": -0.00023867524483771677,
+      "cycles": 13,
+      "time_s": 67.194,
+      "nao": 39
+    }
+  ],
+  "timing_s": 524.7,
+  "injection_note": "Fuentealba 1987 BaH value quoted in manuscript Table 3: 4.24 bohr / 1071 cm-1 (CPP+CISD, not ROHF-CPP); difference to this ROHF-CPP value reflects method (ROHF vs CISD)."
+}

@@ -1,0 +1,507 @@
+{
+ "summary": [
+  {
+   "system": "CaH",
+   "xc": "B3LYP",
+   "cls": "ROKS",
+   "alpha": 0.0,
+   "n_points": 5,
+   "window_bohr": [
+    3.8205,
+    4.0205
+   ],
+   "Re_bohr": 3.9185973085451415,
+   "Re_angstrom": 2.0736323943879205,
+   "omega_cm": 1205.9789138039068,
+   "E_min_Ha": -1.2124949499625357,
+   "E_cpp_near_Ha": 0.0,
+   "dRe_vs_ROHFC_cpp_bohr": 0.13126830854514138,
+   "domega_vs_ROHFC_cpp_cm": -85.06108619609313,
+   "dRe_vs_exp_bohr": 0.13449730854514153,
+   "domega_vs_exp_cm": -92.36108619609308,
+   "cycles_max": 1,
+   "dE_vs_alpha0_mHa": 0.0,
+   "E_cpp_at_Re_mHa": 0.0
+  },
+  {
+   "system": "CaH",
+   "xc": "B3LYP",
+   "cls": "ROKS",
+   "alpha": 0.4,
+   "n_points": 5,
+   "window_bohr": [
+    3.801,
+    4.001
+   ],
+   "Re_bohr": 3.9026856135089103,
+   "Re_angstrom": 2.0652122879879085,
+   "omega_cm": 1207.9640802611875,
+   "E_min_Ha": -1.2156794056430638,
+   "E_cpp_near_Ha": -0.0032277782416189255,
+   "dRe_vs_ROHFC_cpp_bohr": 0.11535661350891013,
+   "domega_vs_ROHFC_cpp_cm": -83.07591973881244,
+   "dRe_vs_exp_bohr": 0.11858561350891028,
+   "domega_vs_exp_cm": -90.3759197388124,
+   "cycles_max": 6,
+   "dE_vs_alpha0_mHa": -3.1844556805280533,
+   "E_cpp_at_Re_mHa": -3.2277782416189256
+  },
+  {
+   "system": "CaH",
+   "xc": "B3LYP",
+   "cls": "ROKS",
+   "alpha": 0.8,
+   "n_points": 5,
+   "window_bohr": [
+    3.78,
+    3.98
+   ],
+   "Re_bohr": 3.885920909351078,
+   "Re_angstrom": 2.056340788600053,
+   "omega_cm": 1210.698960630061,
+   "E_min_Ha": -1.2189500145004266,
+   "E_cpp_near_Ha": -0.0066437053017865955,
+   "dRe_vs_ROHFC_cpp_bohr": 0.09859190935107787,
+   "domega_vs_ROHFC_cpp_cm": -80.34103936993893,
+   "dRe_vs_exp_bohr": 0.10182090935107801,
+   "domega_vs_exp_cm": -87.64103936993888,
+   "cycles_max": 7,
+   "dE_vs_alpha0_mHa": -6.455064537890909,
+   "E_cpp_at_Re_mHa": -6.6437053017865955
+  },
+  {
+   "system": "CaH",
+   "xc": "B3LYP",
+   "cls": "ROKS",
+   "alpha": 1.6,
+   "n_points": 5,
+   "window_bohr": [
+    3.739,
+    3.939
+   ],
+   "Re_bohr": 3.849338066804918,
+   "Re_angstrom": 2.0369819820145723,
+   "omega_cm": 1214.9736276193184,
+   "E_min_Ha": -1.225784125414652,
+   "E_cpp_near_Ha": -0.014145378886096183,
+   "dRe_vs_ROHFC_cpp_bohr": 0.0620090668049178,
+   "domega_vs_ROHFC_cpp_cm": -76.06637238068151,
+   "dRe_vs_exp_bohr": 0.06523806680491795,
+   "domega_vs_exp_cm": -83.36637238068147,
+   "cycles_max": 7,
+   "dE_vs_alpha0_mHa": -13.289175452116275,
+   "E_cpp_at_Re_mHa": -14.145378886096182
+  },
+  {
+   "system": "CaH",
+   "xc": "B3LYP",
+   "cls": "ROKS",
+   "alpha": 3.06,
+   "n_points": 5,
+   "window_bohr": [
+    3.66484,
+    3.86484
+   ],
+   "Re_bohr": 3.764856895666927,
+   "Re_angstrom": 1.992276471497951,
+   "omega_cm": 1217.218299197415,
+   "E_min_Ha": -1.2395709623322988,
+   "E_cpp_near_Ha": -0.03122106976486457,
+   "dRe_vs_ROHFC_cpp_bohr": -0.02247210433307334,
+   "domega_vs_ROHFC_cpp_cm": -73.82170080258493,
+   "dRe_vs_exp_bohr": -0.01924310433307319,
+   "domega_vs_exp_cm": -81.12170080258488,
+   "cycles_max": 7,
+   "dE_vs_alpha0_mHa": -27.07601236976309,
+   "E_cpp_at_Re_mHa": -31.22106976486457
+  },
+  {
+   "system": "CaH",
+   "xc": "PBE",
+   "cls": "UKS",
+   "alpha": 0.0,
+   "n_points": 5,
+   "window_bohr": [
+    3.8476,
+    4.0476
+   ],
+   "Re_bohr": 3.945540548833907,
+   "Re_angstrom": 2.087890143136619,
+   "omega_cm": 1155.9175199218917,
+   "E_min_Ha": -1.2033049499197772,
+   "E_cpp_near_Ha": 0.0,
+   "dRe_vs_ROHFC_cpp_bohr": 0.15821154883390687,
+   "domega_vs_ROHFC_cpp_cm": -135.1224800781083,
+   "dRe_vs_exp_bohr": 0.16144054883390702,
+   "domega_vs_exp_cm": -142.42248007810826,
+   "cycles_max": 1,
+   "dE_vs_alpha0_mHa": 0.0,
+   "E_cpp_at_Re_mHa": 0.0
+  },
+  {
+   "system": "CaH",
+   "xc": "PBE",
+   "cls": "UKS",
+   "alpha": 0.4,
+   "n_points": 5,
+   "window_bohr": [
+    3.823,
+    4.023
+   ],
+   "Re_bohr": 3.9281561237526423,
+   "Re_angstrom": 2.078690701558963,
+   "omega_cm": 1157.560174697114,
+   "E_min_Ha": -1.2065872585920716,
+   "E_cpp_near_Ha": -0.0033332804786948204,
+   "dRe_vs_ROHFC_cpp_bohr": 0.14082712375264217,
+   "domega_vs_ROHFC_cpp_cm": -133.47982530288596,
+   "dRe_vs_exp_bohr": 0.14405612375264232,
+   "domega_vs_exp_cm": -140.7798253028859,
+   "cycles_max": 7,
+   "dE_vs_alpha0_mHa": -3.2823086722943984,
+   "E_cpp_at_Re_mHa": -3.3332804786948205
+  },
+  {
+   "system": "CaH",
+   "xc": "PBE",
+   "cls": "UKS",
+   "alpha": 0.8,
+   "n_points": 5,
+   "window_bohr": [
+    3.799,
+    3.999
+   ],
+   "Re_bohr": 3.9095889041153655,
+   "Re_angstrom": 2.0688653520570854,
+   "omega_cm": 1158.8974437842892,
+   "E_min_Ha": -1.2099654877970716,
+   "E_cpp_near_Ha": -0.006879761545622765,
+   "dRe_vs_ROHFC_cpp_bohr": 0.12225990411536536,
+   "domega_vs_ROHFC_cpp_cm": -132.14255621571078,
+   "dRe_vs_exp_bohr": 0.1254889041153655,
+   "domega_vs_exp_cm": -139.44255621571074,
+   "cycles_max": 7,
+   "dE_vs_alpha0_mHa": -6.66053787729437,
+   "E_cpp_at_Re_mHa": -6.879761545622765
+  },
+  {
+   "system": "CaH",
+   "xc": "PBE",
+   "cls": "UKS",
+   "alpha": 1.6,
+   "n_points": 5,
+   "window_bohr": [
+    3.75,
+    3.95
+   ],
+   "Re_bohr": 3.867584611697927,
+   "Re_angstrom": 2.046637637749671,
+   "omega_cm": 1159.7164259135748,
+   "E_min_Ha": -1.2170568704148894,
+   "E_cpp_near_Ha": -0.014773012166190147,
+   "dRe_vs_ROHFC_cpp_bohr": 0.08025561169792672,
+   "domega_vs_ROHFC_cpp_cm": -131.3235740864252,
+   "dRe_vs_exp_bohr": 0.08348461169792687,
+   "domega_vs_exp_cm": -138.62357408642515,
+   "cycles_max": 7,
+   "dE_vs_alpha0_mHa": -13.751920495112202,
+   "E_cpp_at_Re_mHa": -14.773012166190147
+  },
+  {
+   "system": "CaH",
+   "xc": "PBE",
+   "cls": "UKS",
+   "alpha": 3.06,
+   "n_points": 5,
+   "window_bohr": [
+    3.66047,
+    3.86047
+   ],
+   "Re_bohr": 3.7604680232809566,
+   "Re_angstrom": 1.9899539802497341,
+   "omega_cm": 1154.1239055569895,
+   "E_min_Ha": -1.2316340050430465,
+   "E_cpp_near_Ha": -0.033674479627582306,
+   "dRe_vs_ROHFC_cpp_bohr": -0.026860976719043528,
+   "domega_vs_ROHFC_cpp_cm": -136.91609444301048,
+   "dRe_vs_exp_bohr": -0.02363197671904338,
+   "domega_vs_exp_cm": -144.21609444301043,
+   "cycles_max": 9,
+   "dE_vs_alpha0_mHa": -28.32905512326933,
+   "E_cpp_at_Re_mHa": -33.67447962758231
+  },
+  {
+   "system": "CaO",
+   "xc": "PBE",
+   "cls": "UKS",
+   "alpha": 0.0,
+   "n_points": 5,
+   "window_bohr": [
+    3.4316,
+    3.7516
+   ],
+   "Re_bohr": 3.5880208566220513,
+   "Re_angstrom": 1.8986988695690499,
+   "omega_cm": 572.7229931716328,
+   "E_min_Ha": -75.75008692884282,
+   "E_cpp_near_Ha": 0.0,
+   "dRe_vs_ROHFC_cpp_bohr": 0.35466251767868595,
+   "domega_vs_ROHFC_cpp_cm": -213.8173305513252,
+   "dRe_vs_exp_bohr": 0.14482085662205124,
+   "domega_vs_exp_cm": -159.27700682836723,
+   "cycles_max": 28,
+   "dE_vs_alpha0_mHa": 0.0,
+   "E_cpp_at_Re_mHa": 0.0
+  },
+  {
+   "system": "CaO",
+   "xc": "PBE",
+   "cls": "UKS",
+   "alpha": 0.4,
+   "n_points": 5,
+   "window_bohr": [
+    3.356,
+    3.676
+   ],
+   "Re_bohr": 3.5419367065769993,
+   "Re_angstrom": 1.874312187581374,
+   "omega_cm": 577.9200819387369,
+   "E_min_Ha": -75.75783160694353,
+   "E_cpp_near_Ha": -0.008183665964752108,
+   "dRe_vs_ROHFC_cpp_bohr": 0.308578367633634,
+   "domega_vs_ROHFC_cpp_cm": -208.6202417842211,
+   "dRe_vs_exp_bohr": 0.09873670657699929,
+   "domega_vs_exp_cm": -154.07991806126313,
+   "cycles_max": 10,
+   "dE_vs_alpha0_mHa": -7.744678100706892,
+   "E_cpp_at_Re_mHa": -8.183665964752107
+  },
+  {
+   "system": "CaO",
+   "xc": "PBE",
+   "cls": "UKS",
+   "alpha": 0.8,
+   "n_points": 5,
+   "window_bohr": [
+    3.28,
+    3.6
+   ],
+   "Re_bohr": 3.4927349280065028,
+   "Re_angstrom": 1.8482757276259716,
+   "omega_cm": 575.1601487444746,
+   "E_min_Ha": -75.76611464580213,
+   "E_cpp_near_Ha": -0.016755709732490853,
+   "dRe_vs_ROHFC_cpp_bohr": 0.25937658906313743,
+   "domega_vs_ROHFC_cpp_cm": -211.3801749784834,
+   "dRe_vs_exp_bohr": 0.04953492800650272,
+   "domega_vs_exp_cm": -156.83985125552545,
+   "cycles_max": 9,
+   "dE_vs_alpha0_mHa": -16.027716959314375,
+   "E_cpp_at_Re_mHa": -16.755709732490853
+  },
+  {
+   "system": "CaO",
+   "xc": "PBE",
+   "cls": "UKS",
+   "alpha": 1.6,
+   "n_points": 5,
+   "window_bohr": [
+    3.128,
+    3.448
+   ],
+   "Re_bohr": 3.3747400790359645,
+   "Re_angstrom": 1.7858355425468213,
+   "omega_cm": 595.1790059730025,
+   "E_min_Ha": -75.78467453060378,
+   "E_cpp_near_Ha": -0.0405806004571356,
+   "dRe_vs_ROHFC_cpp_bohr": 0.14138174009259918,
+   "domega_vs_ROHFC_cpp_cm": -191.36131774995545,
+   "dRe_vs_exp_bohr": -0.06845992096403553,
+   "domega_vs_exp_cm": -136.82099402699748,
+   "cycles_max": 10,
+   "dE_vs_alpha0_mHa": -34.587601760961206,
+   "E_cpp_at_Re_mHa": -40.5806004571356
+  },
+  {
+   "system": "CaO",
+   "xc": "PBE",
+   "cls": "UKS",
+   "alpha": 3.06,
+   "n_points": 5,
+   "window_bohr": [
+    2.8515,
+    3.1715
+   ],
+   "Re_bohr": 3.0247799902338417,
+   "Re_angstrom": 1.6006446388271478,
+   "omega_cm": 369.6366295906744,
+   "E_min_Ha": -75.82854278355991,
+   "E_cpp_near_Ha": -0.12132897974909224,
+   "dRe_vs_ROHFC_cpp_bohr": -0.20857834870952363,
+   "domega_vs_ROHFC_cpp_cm": -416.9036941322836,
+   "dRe_vs_exp_bohr": -0.41842000976615834,
+   "domega_vs_exp_cm": -362.3633704093256,
+   "cycles_max": 11,
+   "dE_vs_alpha0_mHa": -78.45585471709171,
+   "E_cpp_at_Re_mHa": -121.32897974909224
+  }
+ ],
+ "rohf_ref": {
+  "pure_rohf": {
+   "label": "pure_rohf",
+   "alpha": 0.0,
+   "rho": 1.53,
+   "rows": [
+    {
+     "R": 3.4699999999999998,
+     "E": -75.34832824748493,
+     "e_cpp": 0.0,
+     "cycles": 1,
+     "converged": true
+    },
+    {
+     "R": 3.53,
+     "E": -75.34855555308401,
+     "e_cpp": 0.0,
+     "cycles": 1,
+     "converged": true
+    },
+    {
+     "R": 3.59,
+     "E": -75.34817941178027,
+     "e_cpp": 0.0,
+     "cycles": 1,
+     "converged": true
+    },
+    {
+     "R": 3.65,
+     "E": -75.34729363348951,
+     "e_cpp": 0.0,
+     "cycles": 1,
+     "converged": true
+    },
+    {
+     "R": 3.71,
+     "E": -75.34599436213264,
+     "e_cpp": 0.0,
+     "cycles": 1,
+     "converged": true
+    }
+   ],
+   "window": [
+    3.4699999999999998,
+    3.71
+   ],
+   "wall_s": 235.64216190006118,
+   "Re_bohr": 3.5211680118476223,
+   "Re_angstrom": 1.8633218676303862,
+   "k_Ha_bohr2": 0.17145920429336392,
+   "omega_cm": 629.4737520514063,
+   "E_min_Ha": -75.34856219122679
+  },
+  "hydride_params": {
+   "label": "hydride_3.06_1.53",
+   "alpha": 3.06,
+   "rho": 1.53,
+   "rows": [
+    {
+     "R": 3.13,
+     "E": -75.41652408162288,
+     "e_cpp": -0.09151577860098659,
+     "cycles": 35,
+     "converged": true
+    },
+    {
+     "R": 3.18,
+     "E": -75.41755558371501,
+     "e_cpp": -0.08780350042152923,
+     "cycles": 37,
+     "converged": true
+    },
+    {
+     "R": 3.23,
+     "E": -75.41794231304598,
+     "e_cpp": -0.08426263216831806,
+     "cycles": 38,
+     "converged": true
+    },
+    {
+     "R": 3.28,
+     "E": -75.417668853845,
+     "e_cpp": -0.08080607507118921,
+     "cycles": 40,
+     "converged": true
+    },
+    {
+     "R": 3.33,
+     "E": -75.41688875301953,
+     "e_cpp": -0.07752231031042545,
+     "cycles": 42,
+     "converged": true
+    }
+   ],
+   "window": [
+    3.13,
+    3.33
+   ],
+   "wall_s": 205.5962230419973,
+   "Re_bohr": 3.2333583389433653,
+   "Re_angstrom": 1.711019547652007,
+   "k_Ha_bohr2": 0.26769948648507125,
+   "omega_cm": 786.540323722958,
+   "E_min_Ha": -75.41794382657991
+  },
+  "calibrated_FO": {
+   "label": "calibrated_0.40_1.10",
+   "alpha": 0.4,
+   "rho": 1.1,
+   "rows": [
+    {
+     "R": 3.34,
+     "E": -75.36042197437595,
+     "e_cpp": -0.01551951189037332,
+     "cycles": 42,
+     "converged": true
+    },
+    {
+     "R": 3.39,
+     "E": -75.36119196001431,
+     "e_cpp": -0.014680477798730263,
+     "cycles": 45,
+     "converged": true
+    },
+    {
+     "R": 3.44,
+     "E": -75.36145069790982,
+     "e_cpp": -0.013894286345244398,
+     "cycles": 48,
+     "converged": true
+    },
+    {
+     "R": 3.4899999999999998,
+     "E": -75.36122355793172,
+     "e_cpp": -0.013134734896065314,
+     "cycles": 52,
+     "converged": true
+    },
+    {
+     "R": 3.54,
+     "E": -75.36054990187027,
+     "e_cpp": -0.012388871594725568,
+     "cycles": 56,
+     "converged": true
+    }
+   ],
+   "window": [
+    3.34,
+    3.54
+   ],
+   "wall_s": 204.51905293704476,
+   "Re_bohr": 3.441068904999845,
+   "Re_angstrom": 1.820935245672858,
+   "k_Ha_bohr2": 0.19453949989931552,
+   "omega_cm": 670.5036110099845,
+   "E_min_Ha": -75.36145080909921
+  }
+ }
+}

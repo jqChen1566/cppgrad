@@ -1,0 +1,22 @@
+{
+  "n_steps": 1000,
+  "total_time_ps": 0.5000000150039632,
+  "dt_fs": 0.5,
+  "E_total_initial_Ha": -1.669958617799461,
+  "E_total_final_Ha": -1.669954533040207,
+  "E_total_change_Ha": 4.084759253952797e-06,
+  "E_total_std_Ha": 3.7478704330597852e-06,
+  "E_total_std_mHa": 0.003747870433059785,
+  "E_total_drift_Ha_per_ps": -4.601422589419207e-06,
+  "E_total_drift_relative_per_ps": -2.7554113901740394e-06,
+  "T_mean_K": 298.2999478485792,
+  "T_std_K": 130.523203314471,
+  "T_min_K": 27.621135116032676,
+  "T_max_K": 582.5872881161974,
+  "gmax_max_Ha_bohr": 0.02406553344762437,
+  "converged_all": true,
+  "cycles_max": 10,
+  "t_scf_median_s": 7.301690886029974,
+  "t_grad_median_s": 2.2978161994251423,
+  "wall_seconds": 9539.32261386502
+}
