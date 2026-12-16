@@ -49,7 +49,7 @@ def main():
                                 color=S.VERMILLION, shrinkA=3.0, shrinkB=2.0))
 
     ax.set_xlabel(r"Step $h$ (bohr)")
-    ax.set_ylabel(r"$|g_{\mathrm{analytic}}-g_{\mathrm{FD}}|$ (Hartree/bohr)")
+    ax.set_ylabel(r"$|g_{\mathrm{analytic}}-g_{\mathrm{FD}}|$ (Ha/bohr)")
     ax.set_xlim(9.5e-4, 1.35e-2)
     ax.set_ylim(1.0e-9, 3.2e-6)
     ax.xaxis.set_minor_formatter(NullFormatter())

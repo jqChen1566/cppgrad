@@ -1,0 +1,352 @@
+{
+  "grid_shape": [
+    8,
+    8
+  ],
+  "min_res": 0.0021195792358442885,
+  "best_local": {
+    "alpha": 0.4,
+    "rho": 1.0999999999999999,
+    "gF": 0.002081047171031969,
+    "gO": 0.0004023168017397438,
+    "res": 0.0021195792358442885
+  },
+  "n_unique_points_within_1p25_min": 4,
+  "points_within_1p25_min": [
+    {
+      "alpha": 0.4,
+      "rho": 1.0999999999999999,
+      "gF": 0.002081047171031969,
+      "gO": 0.0004023168017397438,
+      "res": 0.0021195792358442885
+    },
+    {
+      "alpha": 0.52,
+      "rho": 1.3,
+      "gF": 0.0020911541682266943,
+      "gO": -0.000967574706578489,
+      "res": 0.002304154197987263
+    },
+    {
+      "alpha": 0.4,
+      "rho": 1.2,
+      "gF": 0.0014667667528556194,
+      "gO": -0.0020300889872260086,
+      "res": 0.0025045290981218285
+    },
+    {
+      "alpha": 0.2,
+      "rho": 0.8,
+      "gF": 0.0007191738134793013,
+      "gO": -0.002531198235544707,
+      "res": 0.002631382807882388
+    }
+  ],
+  "near_valley_ridge_fit": {
+    "definition": "unique grid+local points with res <= 1.5*min and 0.15<=alpha<=0.9",
+    "n_points": 4,
+    "slope_drho_dalpha": 1.5909090909090902,
+    "intercept": 0.49545454545454554
+  },
+  "local_quadratic_fit_res2": {
+    "source": "3x3 local refinement around (0.4,1.1)",
+    "coef": [
+      0.0003256017035553065,
+      0.0007051557733376029,
+      -0.0007721529663224953,
+      0.0011910759467408532,
+      -0.0014406681306111863,
+      0.0005733972700603084
+    ],
+    "theta_min": [
+      0.4628079288088035,
+      1.2547196115881132
+    ],
+    "res_at_theta_min": 0.0020880158124147582,
+    "Hessian_res2_eigenvalues": [
+      0.00019697469680678582,
+      0.0033319717367955373
+    ],
+    "condition_number_Hessian": 16.915734816761248,
+    "small_eigenvector": [
+      -0.5504299436300281,
+      -0.8348813551370302
+    ],
+    "valley_slope_drho_dalpha": 1.5167804092035306
+  },
+  "m146_jacobian_at_0p4_1p1": {
+    "J": [
+      [
+        0.012695,
+        -0.006556
+      ],
+      [
+        0.038374,
+        -0.026016
+      ]
+    ],
+    "r0": [
+      0.002081,
+      0.000402
+    ],
+    "cond_JTJ": 892.4,
+    "corr": -0.9974,
+    "singular_values": [
+      0.04848614392786426,
+      0.0016230033907641097
+    ]
+  },
+  "valley_by_alpha": [
+    {
+      "alpha": 0.0,
+      "best_rho": 0.8,
+      "res": 0.014925983928472133
+    },
+    {
+      "alpha": 0.05,
+      "best_rho": 0.8,
+      "res": 0.011838793470058371
+    },
+    {
+      "alpha": 0.1,
+      "best_rho": 0.8,
+      "res": 0.008727833519068832
+    },
+    {
+      "alpha": 0.2,
+      "best_rho": 0.8,
+      "res": 0.002631382807882388
+    },
+    {
+      "alpha": 0.4,
+      "best_rho": 1.2,
+      "res": 0.0025045290981218285
+    },
+    {
+      "alpha": 0.8,
+      "best_rho": 1.6,
+      "res": 0.004118216635878351
+    },
+    {
+      "alpha": 1.6,
+      "best_rho": 1.8,
+      "res": 0.0062654125550557355
+    },
+    {
+      "alpha": 3.06,
+      "best_rho": 2.0,
+      "res": 0.01894176071155966
+    }
+  ],
+  "profile_by_alpha": [
+    {
+      "alpha": 0.0,
+      "best_rho_on_grid": 0.8,
+      "best_res_on_grid": 0.014925983928472133,
+      "rho_opt_quadratic": 0.6733141284761281,
+      "rho_opt_clipped": 0.8,
+      "res_quadratic_at_opt": 0.008651796538055413
+    },
+    {
+      "alpha": 0.05,
+      "best_rho_on_grid": 0.8,
+      "best_res_on_grid": 0.011838793470058371,
+      "rho_opt_quadratic": 0.7361269550204392,
+      "rho_opt_clipped": 0.8,
+      "res_quadratic_at_opt": 0.007447303985013131
+    },
+    {
+      "alpha": 0.1,
+      "best_rho_on_grid": 0.8,
+      "best_res_on_grid": 0.008727833519068832,
+      "rho_opt_quadratic": 0.7989397815647503,
+      "rho_opt_clipped": 0.8,
+      "res_quadratic_at_opt": 0.006482782557527404
+    },
+    {
+      "alpha": 0.2,
+      "best_rho_on_grid": 0.8,
+      "best_res_on_grid": 0.002631382807882388,
+      "rho_opt_quadratic": 0.9245654346533726,
+      "rho_opt_clipped": 0.9245654346533726,
+      "res_quadratic_at_opt": 0.0049115912891910495
+    },
+    {
+      "alpha": 0.4,
+      "best_rho_on_grid": 1.2,
+      "best_res_on_grid": 0.0025045290981218285,
+      "rho_opt_quadratic": 1.175816740830617,
+      "rho_opt_clipped": 1.175816740830617,
+      "res_quadratic_at_opt": 0.002342782754785996
+    },
+    {
+      "alpha": 0.8,
+      "best_rho_on_grid": 1.6,
+      "best_res_on_grid": 0.004118216635878351,
+      "rho_opt_quadratic": 1.6783193531851057,
+      "rho_opt_clipped": 1.6783193531851057,
+      "res_quadratic_at_opt": 0.006074110024659146
+    },
+    {
+      "alpha": 1.6,
+      "best_rho_on_grid": 1.8,
+      "best_res_on_grid": 0.0062654125550557355,
+      "rho_opt_quadratic": 2.683324577894083,
+      "rho_opt_clipped": 2.4,
+      "res_quadratic_at_opt": 0.020504655553763584
+    },
+    {
+      "alpha": 3.06,
+      "best_rho_on_grid": 2.0,
+      "best_res_on_grid": 0.01894176071155966,
+      "rho_opt_quadratic": 4.517459112987967,
+      "rho_opt_clipped": 2.4,
+      "res_quadratic_at_opt": 0.0671228091637698
+    }
+  ],
+  "ridge_path": [
+    {
+      "lambda": 0.0,
+      "theta_ridge_to_start": [
+        -0.254488567090001,
+        0.1500713302001957
+      ],
+      "linear_resnorm_ridge_to_start": 4.697198773378564e-17,
+      "theta_ridge_to_hydride_prior": [
+        -0.25448856708999423,
+        0.15007133020020597
+      ],
+      "linear_resnorm_ridge_to_prior": 2.7640989639671984e-17
+    },
+    {
+      "lambda": 1e-06,
+      "theta_ridge_to_start": [
+        -0.07908811610020139,
+        0.4145741347024956
+      ],
+      "linear_resnorm_ridge_to_start": 0.000515101286425687,
+      "theta_ridge_to_hydride_prior": [
+        0.19965221682388423,
+        0.8334151036428535
+      ],
+      "linear_resnorm_ridge_to_prior": 0.00133229408769901
+    },
+    {
+      "lambda": 1e-05,
+      "theta_ridge_to_start": [
+        0.25009253255733366,
+        0.9108647854262564
+      ],
+      "linear_resnorm_ridge_to_start": 0.0014816656443612432,
+      "theta_ridge_to_hydride_prior": [
+        1.0568431203869628,
+        2.1123422340666864
+      ],
+      "linear_resnorm_ridge_to_prior": 0.0038523886995244228
+    },
+    {
+      "lambda": 0.0001,
+      "theta_ridge_to_start": [
+        0.367252750952711,
+        1.0861958141896653
+      ],
+      "linear_resnorm_ridge_to_start": 0.0018243561632402803,
+      "theta_ridge_to_hydride_prior": [
+        1.419056552121021,
+        2.5262743326229673
+      ],
+      "linear_resnorm_ridge_to_prior": 0.0061550210209529565
+    },
+    {
+      "lambda": 0.001,
+      "theta_ridge_to_start": [
+        0.3863389023524087,
+        1.1054227300391912
+      ],
+      "linear_resnorm_ridge_to_start": 0.0018904480689564635,
+      "theta_ridge_to_hydride_prior": [
+        1.88639182710011,
+        2.2988119995821363
+      ],
+      "linear_resnorm_ridge_to_prior": 0.02933559471378866
+    },
+    {
+      "lambda": 0.003,
+      "theta_ridge_to_start": [
+        0.39193449744221426,
+        1.1041341029190324
+      ],
+      "linear_resnorm_ridge_to_start": 0.0019515633631213974,
+      "theta_ridge_to_hydride_prior": [
+        2.3263150477044445,
+        2.0133627816985893
+      ],
+      "linear_resnorm_ridge_to_prior": 0.05457612219349769
+    },
+    {
+      "lambda": 0.01,
+      "theta_ridge_to_start": [
+        0.3965801038551276,
+        1.1019032629093866
+      ],
+      "linear_resnorm_ridge_to_start": 0.0020371569019530587,
+      "theta_ridge_to_hydride_prior": [
+        2.7423307029447694,
+        1.739702148964681
+      ],
+      "linear_resnorm_ridge_to_prior": 0.0786542098147402
+    },
+    {
+      "lambda": 0.03,
+      "theta_ridge_to_start": [
+        0.3987024766173246,
+        1.1007388752663063
+      ],
+      "linear_resnorm_ridge_to_start": 0.002086426972373694,
+      "theta_ridge_to_hydride_prior": [
+        2.9387414373003273,
+        1.6100916048893525
+      ],
+      "linear_resnorm_ridge_to_prior": 0.09004517428452116
+    },
+    {
+      "lambda": 0.1,
+      "theta_ridge_to_start": [
+        0.3995907796886943,
+        1.10023489786431
+      ],
+      "linear_resnorm_ridge_to_start": 0.0021088186531375537,
+      "theta_ridge_to_hydride_prior": [
+        3.021675116317955,
+        1.5553187267884159
+      ],
+      "linear_resnorm_ridge_to_prior": 0.09485753379969424
+    },
+    {
+      "lambda": 0.3,
+      "theta_ridge_to_start": [
+        0.3998615589217526,
+        1.1000796480102548
+      ],
+      "linear_resnorm_ridge_to_start": 0.00211584484951724,
+      "theta_ridge_to_hydride_prior": [
+        3.047026602062637,
+        1.5385711570636196
+      ],
+      "linear_resnorm_ridge_to_prior": 0.0963288430120534
+    },
+    {
+      "lambda": 1.0,
+      "theta_ridge_to_start": [
+        0.39995824956559184,
+        1.1000240390085325
+      ],
+      "linear_resnorm_ridge_to_start": 0.002118376175252568,
+      "theta_ridge_to_hydride_prior": [
+        3.0560867049505163,
+        1.5325854548106288
+      ],
+      "linear_resnorm_ridge_to_prior": 0.0968546851153008
+    }
+  ]
+}

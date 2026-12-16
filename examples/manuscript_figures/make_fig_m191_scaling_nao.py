@@ -45,16 +45,6 @@ def main():
     ax.loglog(nao, t_tot, "-^", color=S.GREEN, markersize=4.2,
               linewidth=1.1, label=r"$t_{\mathrm{grad}}$")
 
-    xg = np.array([9.0, 160.0])
-    y2 = t_cpp[0] * (xg / xg[0]) ** 2
-    y3 = t_cpp[0] * (xg / xg[0]) ** 3
-    ax.loglog(xg, y2, "--", color=S.GRAY, linewidth=0.8)
-    ax.loglog(xg, y3, ":", color=S.GRAY, linewidth=0.8)
-    ax.text(30.0, t_cpp[0] * (30.0 / xg[0]) ** 2 * 1.3, r"$N^{2}$",
-            color=S.DARKGRAY, fontsize=9.5, ha="center", va="bottom")
-    ax.text(30.0, t_cpp[0] * (30.0 / xg[0]) ** 3 * 1.3, r"$N^{3}$",
-            color=S.DARKGRAY, fontsize=9.5, ha="center", va="bottom")
-
     badges = [
         (0, (9.0, 0.674), (-15.0, 0.0)),
         (1, (35.0, 3.60), (0.0, -15.0)),
