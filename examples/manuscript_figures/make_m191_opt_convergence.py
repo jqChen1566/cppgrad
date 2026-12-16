@@ -55,11 +55,6 @@ def main():
     ax.legend(frameon=False, loc="center", bbox_to_anchor=(0.52, 0.44),
               handlelength=2.0, borderaxespad=0.4)
 
-    for ax in axes:
-        for boundary in (12.5, 29.5, 105.5, 110.5):
-            ax.axvline(boundary, color=S.GRAY, linewidth=0.6, linestyle="-",
-                       alpha=0.7, zorder=0)
-
     S.save(fig, OUT, "m191_opt_convergence")
 
 

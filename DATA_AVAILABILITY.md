@@ -64,15 +64,16 @@ The derived data are described in `data/README.md`.
 
 | Paper item | Data | Producing code |
 |---|---|---|
-| ROHF-CPP 6s4p2d $R_e$, $\omega_e$ (Table 3) | CaH, SrH, BaH scans | `cppgrad/scf.py`; data in `data/m156/` |
-| Timing benchmark (Table 8) | `data/m156/timings/`, `data/m156/m156_summary.json` | `bench/jax_compile_timing.py` |
-| CaH$_2$ optimization and 0.1 ps NVE | `data/m156/cah2_opt.log`, `data/m156/nve_200steps.log` | `cppgrad/scf.py`, `cppgrad/core.py` |
-| DFT+CPP scans (Table S20) | `data/d3_dft/` | `cppgrad/scf_cpp.py` |
-| DLPNO-CCSD(T) comparison (Table S26) | DLPNO column | ORCA 6.1.1, not `cppgrad` |
-| YbF 4f-in-core scan (Table S27) | `data/d2_ybf/` | `cppgrad/scf.py`, `cppgrad/contract.py` |
+| ROHF-CPP 6s4p2d $R_e$, $\omega_e$ (Table 4; scans in SI Tables S9--S13) | CaH, SrH, BaH scans | `cppgrad/scf.py`; data in `data/m156/` |
+| Timing benchmark (Table 3; per-system data in SI Table S16) | `data/m156/timings/`, `data/m156/m156_summary.json` | `bench/jax_compile_timing.py` |
+| CaH$_2$ optimization (SI Table S30) and 300 K NVE (SI Section S8.4) | `data/m156/cah2_opt.log`, `data/m156/nve_200steps.log` (earlier 0.1 ps pilot record) | `cppgrad/scf.py`, `cppgrad/core.py` |
+| DFT+CPP scans (SI Tables S24--S25) | `data/d3_dft/` | `cppgrad/scf_cpp.py` |
+| DLPNO-CCSD(T) and matched-ECP CCSD(T) (SI Tables S20--S23) | DLPNO column | ORCA 6.1.1, not `cppgrad` |
+| YbF 4f-in-core scan (Table 5; SI Table S32) | `data/d2_ybf/` | `cppgrad/scf.py`, `cppgrad/contract.py` |
 | g-shell, eigen, jit, CPP-Hessian checks | `data/m158/` | `tests/test_m1.py`, `tests/test_s10_3p80.py` |
 | 13 element parameter files | Li ... Hg | `params/*.json`, `cppgrad/params.py` |
 | Total ROHF+CPP stretch Hessian (Section S2.6) | CaH/SrH/BaH 6s4p2d frequencies | `cppgrad/rohf_hessian.py`, `scripts/full_hessian_6s4p2d.py` |
+| Minimal reproducibility example (Table S10) | `examples/minimal_repro.py`, `params/Ca_CPP.json` | `cppgrad/scf.py`, `cppgrad/contract.py` |
 
 Notes:
 
@@ -85,6 +86,14 @@ Notes:
   and `docs/LIMITATIONS.md`.
 
 ## Reproduction
+
+The minimal reproducibility example reproduces the CaH 6s4p2d/cc-pVDZ energy
+and analytic gradient at $R = 4.00$ bohr (Table S10) and runs from the
+repository root:
+
+```bash
+python examples/minimal_repro.py
+```
 
 ```bash
 python -m pip install -e .
