@@ -309,17 +309,15 @@ CPP gradient. Run it from the repository root:
 python examples/minimal_repro.py
 ```
 
-## Manuscript figure sources
-
-The figure scripts, data snapshots, and vector outputs of the manuscript are in `examples/manuscript_figures/`; each `make_*.py` runs without arguments.
+## Data
 
 The final recalculation-round derived data (19-atom optimization, 0.5 ps NVE, CPP-DFT alpha scans, identifiability, collapse diagnostic, and gradient-root checks) are in `data/recalc_20261216/`; the complete table-to-data and script map is in `DATA_AVAILABILITY.md`.
 
 ## Citation
 
 If you use this code, please cite the accompanying manuscript (in preparation).
-Version 0.3.7 is available at tag `v0.3.7` and archived at
-<https://doi.org/10.5281/zenodo.25292625>; version 0.3.1 is archived at
+Version 0.3.8 is available at tag `v0.3.8` and archived at
+<https://doi.org/10.5281/zenodo.25485726>; version 0.3.1 is archived at
 <https://doi.org/10.5281/zenodo.25045419> (concept DOI
 <https://doi.org/10.5281/zenodo.25045418>).
 

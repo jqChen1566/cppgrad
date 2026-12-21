@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cppgrad"
-version = "0.3.7"
+version = "0.3.8"
 description = "Analytic gradients for the core-polarization potential in effective-core-potential calculations"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -44,7 +44,6 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
-plot = ["matplotlib>=3.6"]
 
 [tool.setuptools]
 packages = ["cppgrad"]

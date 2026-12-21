@@ -22,8 +22,7 @@ host names and local absolute paths were removed before publication.
   and final geometries of that segment.
 - `opt19_history_run4.json`, `opt19_state_run4.json`: preceding 81-record
   optimization history and optimizer state snapshot (as stored by the working
-  run). The merged history used for Figure S1 is also available as
-  `examples/manuscript_figures/data/m191_opt_history_full.json`.
+  run).
 - Manuscript locations: main text Section 5.1 (Nineteen-atom gradient-driven
   optimization), SI Section S6.3, and SI Figure S1.
 
@@ -70,11 +69,6 @@ Identifiability analysis of the CaF/CaO force-residual surface in
 - `ridge_path.csv`: ridge-regularized path shrunk toward the local start or
   toward the hydride prior.
 - Manuscript locations: SI Section S8.3 and SI Figure S2.
-- Note: `identifiability_map.json` and `grid_Ca.json` are byte-identical to
-  `examples/manuscript_figures/data/identifiability_map.json` and
-  `examples/manuscript_figures/data/identifiability_grid_ca.json`,
-  respectively; both copies are kept here so the recalc snapshot is
-  self-contained.
 
 ### `results/collapse_diagnostic.json`, `results/collapse_curves.csv`
 
@@ -117,13 +111,11 @@ basis, cc-pVDZ H).
 ## Scripts and reproduction
 
 The data above are derived results. The public package scripts are in
-`data/scripts/` and the manuscript figure scripts are in
-`examples/manuscript_figures/`; the heavy recalculation drivers are part of
-the archived work record and are not duplicated in this directory. The
-minimal executable example is `examples/minimal_repro.py`.
+`data/scripts/`; the heavy recalculation drivers are part of the archived work
+record and are not duplicated in this directory. The minimal executable
+example is `examples/minimal_repro.py`.
 
 ## Related data
 
-- Existing benchmark and figure snapshots: `data/README.md` and
-  `examples/manuscript_figures/README.md`.
+- Existing benchmark data: `data/README.md`.
 - Complete table-to-data map: `DATA_AVAILABILITY.md` at the repository root.
